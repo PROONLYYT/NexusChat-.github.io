@@ -54,7 +54,7 @@
 
     .brand-badge {
       pointer-events: auto;
-      background: rgba(12, 18, 32, 0.82);
+      background: rgba(12, 18, 32, 0.85);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 10px 16px;
@@ -142,12 +142,12 @@
       top: 74px;
       right: 16px;
       width: min(92vw, 350px);
-      background: rgba(12, 18, 32, 0.92);
+      background: rgba(12, 18, 32, 0.94);
       backdrop-filter: blur(18px);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 18px;
       padding: 18px;
-      z-index: 30;
+      z-index: 35;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
@@ -860,13 +860,14 @@
     </div>
   </div>
 
-  <!-- Three.js + GLTFLoader + DRACOLoader from official Cloudflare CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/loaders/DRACOLoader.js"></script>
-
   <script>
-    window.onload = function () {
+    function initGame() {
+      if (typeof THREE === 'undefined') {
+        setTimeout(initGame, 80);
+        return;
+      }
+
       // Toast helper
       const toastEl = document.getElementById('status-toast');
       let toastTimer = null;
@@ -874,7 +875,7 @@
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3600);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4000);
       }
 
       // ==========================================
@@ -909,7 +910,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Bright studio & sky highlight bands so fenders show crisp reflections
         ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
         ctx.fillRect(30, 32, 180, 14);
         ctx.fillRect(280, 42, 190, 12);
@@ -922,7 +922,6 @@
         return tex;
       }
 
-      // Multi-Light Rig: Hemisphere + Sun Key Light + Warm Rim + Cool Fill
       const hemiLight = new THREE.HemisphereLight(0xfff1e0, 0x1e293b, 1.15);
       scene.add(hemiLight);
 
@@ -986,7 +985,6 @@
           ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
         }
 
-        // Crisp crosswalks
         ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
         for (let offset = -68; offset <= 68; offset += 22) {
           ctx.fillRect(256 + offset - 6, halfRoad + 6, 12, 24);
@@ -995,7 +993,6 @@
           ctx.fillRect(512 - halfRoad - 30, 256 + offset - 6, 24, 12);
         }
 
-        // Center double yellow lines
         ctx.fillStyle = '#fbbf24';
         for (let p = halfRoad + 38; p < 512 - halfRoad - 38; p += 28) {
           ctx.fillRect(p, 2, 14, 3);
@@ -1139,7 +1136,6 @@
           bulb.position.set(lx - 1.1, 6.32, lz);
           scene.add(bulb);
 
-          // Real warm point lights on inner city blocks
           if (Math.abs(gx) <= 1 && Math.abs(gz) <= 1) {
             const pLight = new THREE.PointLight(0xffedd5, 1.35, 28, 1.5);
             pLight.position.set(lx - 1.1, 5.9, lz);
@@ -1150,20 +1146,17 @@
       }
 
       // ==========================================
-      // 3. SLEEK AERODYNAMIC SUPERCAR + CUSTOM .GLB LOADER
+      // 3. SLEEK AERODYNAMIC SUPERCAR + CUSTOM .GLB PARSER
       // ==========================================
       const carRoot = new THREE.Group();
       scene.add(carRoot);
 
-      // Chassis tilts for suspension pitch/roll
       const chassisGroup = new THREE.Group();
       carRoot.add(chassisGroup);
 
-      // Default procedural supercar container (hidden when user uploads a custom .GLB)
       const defaultCarGroup = new THREE.Group();
       chassisGroup.add(defaultCarGroup);
 
-      // Custom uploaded .GLB container
       const customCarContainer = new THREE.Group();
       customCarContainer.visible = false;
       chassisGroup.add(customCarContainer);
@@ -1171,9 +1164,9 @@
       let usingCustomModel = false;
       let customModelScale = 1.0;
       let customModelYOffset = 0.0;
-      let customWheelNodes = []; // Auto-detected wheel meshes in uploaded .GLB
+      let customWheelNodes = [];
 
-      // Real Headlight Spotlights attached to the car!
+      // Real Headlight Spotlights attached to the car
       const leftHeadlight = new THREE.SpotLight(0xe0f2fe, 3.2, 48, Math.PI / 5.5, 0.45, 1.2);
       leftHeadlight.position.set(-0.68, 0.65, 2.0);
       leftHeadlight.target.position.set(-0.8, 0.1, 16);
@@ -1271,16 +1264,15 @@
       underglowPlane.position.y = 0.04;
       carRoot.add(underglowPlane);
 
-      // --- Smooth Extruded Aerodynamic Body (No blocky boxes!) ---
-      // Side profile extruded along X for sleek supercar silhouette
+      // Smooth Extruded Aerodynamic Body
       const sideProfile = new THREE.Shape();
-      sideProfile.moveTo(-2.18, 0.26); // Rear diffuser bottom
-      sideProfile.lineTo(2.22, 0.24);  // Front splitter tip
-      sideProfile.quadraticCurveTo(2.26, 0.48, 1.95, 0.56); // Sleek front nose curve
-      sideProfile.quadraticCurveTo(1.30, 0.72, 0.72, 0.78); // Swept hood
-      sideProfile.quadraticCurveTo(0.25, 1.15, -0.25, 1.16); // Tear-drop coupe roof
-      sideProfile.quadraticCurveTo(-1.15, 0.98, -2.08, 0.78); // Fastback rear deck
-      sideProfile.lineTo(-2.18, 0.45); // Rear fascia
+      sideProfile.moveTo(-2.18, 0.26);
+      sideProfile.lineTo(2.22, 0.24);
+      sideProfile.quadraticCurveTo(2.26, 0.48, 1.95, 0.56);
+      sideProfile.quadraticCurveTo(1.30, 0.72, 0.72, 0.78);
+      sideProfile.quadraticCurveTo(0.25, 1.15, -0.25, 1.16);
+      sideProfile.quadraticCurveTo(-1.15, 0.98, -2.08, 0.78);
+      sideProfile.lineTo(-2.18, 0.45);
       sideProfile.closePath();
 
       const bodyExtrude = new THREE.ExtrudeGeometry(sideProfile, {
@@ -1317,8 +1309,7 @@
       });
       canopyGeo.rotateY(Math.PI / 2);
       canopyGeo.translate(-0.69, 0.01, 0);
-      const canopyMesh = new THREE.Mesh(canopyGeo, glassMat);
-      defaultCarGroup.add(canopyMesh);
+      defaultCarGroup.add(new THREE.Mesh(canopyGeo, glassMat));
 
       // Dual Hood Vents
       [-0.36, 0.36].forEach(vx => {
@@ -1361,7 +1352,6 @@
       rearDiffuser.position.set(0, 0.31, -2.08);
       defaultCarGroup.add(rearDiffuser);
 
-      // Quad Titanium Exhaust Tips
       const pipeGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.22, 14);
       pipeGeo.rotateX(Math.PI / 2);
       [-0.56, -0.39, 0.39, 0.56].forEach(px => {
@@ -1370,7 +1360,6 @@
         defaultCarGroup.add(pipe);
       });
 
-      // Aggressive Angular LED Headlights & Full-Width Taillight Bar
       [-0.66, 0.66].forEach(hx => {
         const drl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.32), headlightMat);
         drl.position.set(hx, 0.55, 2.04);
@@ -1383,7 +1372,7 @@
       tailBlade.position.set(0, 0.68, -2.14);
       defaultCarGroup.add(tailBlade);
 
-      // --- Customizable Rear Spoilers ---
+      // Customizable Rear Spoilers
       const spoilerVariants = {
         none: new THREE.Group(),
         ducktail: new THREE.Group(),
@@ -1430,7 +1419,7 @@
       }
       setSpoiler('gt_wing');
 
-      // --- Rotating Wheels & Pivoting Front Steering ---
+      // Rotating Wheels & Pivoting Front Steering
       const wheelAssemblies = [];
       let currentRimStyle = 'mesh';
 
@@ -1512,15 +1501,8 @@
       }
 
       // ==========================================
-      // 3B. CUSTOM .GLB / .GLTF CAR IMPORTER
+      // 3B. SELF-CONTAINED BINARY .GLB / .GLTF PARSER
       // ==========================================
-      const gltfLoader = new THREE.GLTFLoader();
-      if (THREE.DRACOLoader) {
-        const dracoLoader = new THREE.DRACOLoader();
-        dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');
-        gltfLoader.setDRACOLoader(dracoLoader);
-      }
-
       let loadedCustomScene = null;
 
       function applyCustomTransform() {
@@ -1529,23 +1511,136 @@
         loadedCustomScene.position.y = customModelYOffset;
       }
 
+      function parseGLBArrayBuffer(arrayBuffer) {
+        const view = new DataView(arrayBuffer);
+        const magic = view.getUint32(0, true);
+        if (magic !== 0x46546c67) {
+          throw new Error('Not a valid binary .GLB file');
+        }
+
+        let offset = 12;
+        let jsonChunk = null;
+        let binChunk = null;
+
+        while (offset < arrayBuffer.byteLength) {
+          const chunkLength = view.getUint32(offset, true);
+          const chunkType = view.getUint32(offset + 4, true);
+          const chunkData = arrayBuffer.slice(offset + 8, offset + 8 + chunkLength);
+          if (chunkType === 0x4e4f534a) {
+            jsonChunk = JSON.parse(new TextDecoder('utf-8').decode(chunkData));
+          } else if (chunkType === 0x004e4942) {
+            binChunk = chunkData;
+          }
+          offset += 8 + chunkLength;
+        }
+
+        if (!jsonChunk) throw new Error('Missing JSON chunk in GLB');
+
+        const gltf = jsonChunk;
+        const buffers = [binChunk];
+
+        function getAccessorData(accIdx) {
+          const acc = gltf.accessors[accIdx];
+          const bv = gltf.bufferViews[acc.bufferView];
+          const buf = buffers[bv.buffer || 0];
+          const byteOffset = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+          const numComponents = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[acc.type];
+          const count = acc.count * numComponents;
+
+          switch (acc.componentType) {
+            case 5126: return new Float32Array(buf, byteOffset, count);
+            case 5123: return new Uint16Array(buf, byteOffset, count);
+            case 5125: return new Uint32Array(buf, byteOffset, count);
+            case 5121: return new Uint8Array(buf, byteOffset, count);
+            case 5122: return new Int16Array(buf, byteOffset, count);
+            case 5120: return new Int8Array(buf, byteOffset, count);
+            default: return new Float32Array(buf, byteOffset, count);
+          }
+        }
+
+        const materials = (gltf.materials || []).map(m => {
+          const pbr = m.pbrMetallicRoughness || {};
+          const baseCol = pbr.baseColorFactor || [0.8, 0.8, 0.85, 1];
+          const mat = new THREE.MeshPhysicalMaterial({
+            name: m.name || '',
+            color: new THREE.Color(baseCol[0], baseCol[1], baseCol[2]),
+            metalness: pbr.metallicFactor !== undefined ? pbr.metallicFactor : 0.4,
+            roughness: pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 0.25,
+            clearcoat: 0.7,
+            clearcoatRoughness: 0.15,
+            transparent: m.alphaMode === 'BLEND' || baseCol[3] < 0.99,
+            opacity: baseCol[3]
+          });
+          return mat;
+        });
+
+        const rootGroup = new THREE.Group();
+
+        function buildNode(nodeIdx) {
+          const nodeDef = gltf.nodes[nodeIdx];
+          const obj = new THREE.Group();
+          obj.name = nodeDef.name || '';
+
+          if (nodeDef.matrix) {
+            obj.applyMatrix4(new THREE.Matrix4().fromArray(nodeDef.matrix));
+          } else {
+            if (nodeDef.translation) obj.position.fromArray(nodeDef.translation);
+            if (nodeDef.rotation) obj.quaternion.fromArray(nodeDef.rotation);
+            if (nodeDef.scale) obj.scale.fromArray(nodeDef.scale);
+          }
+
+          if (nodeDef.mesh !== undefined) {
+            const meshDef = gltf.meshes[nodeDef.mesh];
+            meshDef.primitives.forEach(prim => {
+              const geo = new THREE.BufferGeometry();
+              if (prim.attributes.POSITION !== undefined) {
+                geo.setAttribute('position', new THREE.BufferAttribute(getAccessorData(prim.attributes.POSITION), 3));
+              }
+              if (prim.attributes.NORMAL !== undefined) {
+                geo.setAttribute('normal', new THREE.BufferAttribute(getAccessorData(prim.attributes.NORMAL), 3));
+              }
+              if (prim.attributes.TEXCOORD_0 !== undefined) {
+                geo.setAttribute('uv', new THREE.BufferAttribute(getAccessorData(prim.attributes.TEXCOORD_0), 2));
+              }
+              if (prim.indices !== undefined) {
+                geo.setIndex(new THREE.BufferAttribute(getAccessorData(prim.indices), 1));
+              }
+              if (!prim.attributes.NORMAL) {
+                geo.computeVertexNormals();
+              }
+
+              const mat = prim.material !== undefined ? materials[prim.material] : bodyPaintMat;
+              const mesh = new THREE.Mesh(geo, mat);
+              mesh.castShadow = true;
+              mesh.receiveShadow = true;
+              obj.add(mesh);
+            });
+          }
+
+          if (nodeDef.children) {
+            nodeDef.children.forEach(cIdx => obj.add(buildNode(cIdx)));
+          }
+          return obj;
+        }
+
+        const sceneDef = gltf.scenes[gltf.scene || 0];
+        (sceneDef.nodes || []).forEach(nIdx => rootGroup.add(buildNode(nIdx)));
+        return rootGroup;
+      }
+
       function loadCustomCarFromFile(file) {
         if (!file) return;
         showToast(`Loading 3D model "${file.name}"...`);
-        const objectUrl = URL.createObjectURL(file);
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const model = parseGLBArrayBuffer(ev.target.result);
 
-        gltfLoader.load(
-          objectUrl,
-          (gltf) => {
-            // Clear previous custom car
             while (customCarContainer.children.length > 0) {
               customCarContainer.remove(customCarContainer.children[0]);
             }
             customWheelNodes = [];
 
-            const model = gltf.scene;
-
-            // Compute bounding box to auto-normalize scale to ~4.5m supercar length
             const rawBox = new THREE.Box3().setFromObject(model);
             const rawSize = new THREE.Vector3();
             rawBox.getSize(rawSize);
@@ -1553,7 +1648,6 @@
             const autoScale = 4.6 / maxDim;
             model.scale.setScalar(autoScale);
 
-            // Re-center horizontally and sit wheels flush on ground (y = 0)
             const scaledBox = new THREE.Box3().setFromObject(model);
             const scaledCenter = new THREE.Vector3();
             scaledBox.getCenter(scaledCenter);
@@ -1562,23 +1656,13 @@
             model.position.z = -scaledCenter.z;
             model.position.y = -scaledBox.min.y;
 
-            // Enable shadows & detect any wheel nodes by name for spin animation
             model.traverse((child) => {
-              if (child.isMesh) {
-                child.castShadow = true;
-                child.receiveShadow = true;
-                if (child.material) {
-                  child.material.envMapIntensity = 1.4;
-                  child.material.needsUpdate = true;
-                }
-              }
               const n = (child.name || '').toLowerCase();
               if (n.includes('wheel') || n.includes('tire') || n.includes('tyre') || n.includes('rim')) {
                 customWheelNodes.push(child);
               }
             });
 
-            // Wrapper for user scale/height adjustments
             const wrapper = new THREE.Group();
             wrapper.add(model);
             customCarContainer.add(wrapper);
@@ -1592,16 +1676,13 @@
             usingCustomModel = true;
 
             renderTuningTab('import');
-            showToast(`Loaded "${file.name}"! Use sliders in Custom 3D tab if needed.`);
-            URL.revokeObjectURL(objectUrl);
-          },
-          undefined,
-          (err) => {
+            showToast(`Loaded "${file.name}"! Use Rotate/Scale in Custom 3D tab if needed.`);
+          } catch (err) {
             console.error(err);
-            showToast('Could not parse file. Make sure it is a valid .GLB or .GLTF file.');
-            URL.revokeObjectURL(objectUrl);
+            showToast('Could not read model. Export your CGTrader car as an uncompressed .GLB file in Blender.');
           }
-        );
+        };
+        reader.readAsArrayBuffer(file);
       }
 
       document.getElementById('glb-file-input').addEventListener('change', (e) => {
@@ -1649,8 +1730,12 @@
       // 5. SETTINGS & LIGHTING CONTROLS
       // ==========================================
       const settingsPanel = document.getElementById('settings-panel');
-      document.getElementById('btn-toggle-settings').onclick = () => settingsPanel.classList.toggle('hidden');
-      document.getElementById('btn-close-settings').onclick = () => settingsPanel.classList.add('hidden');
+      document.getElementById('btn-toggle-settings').addEventListener('click', () => {
+        settingsPanel.classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        settingsPanel.classList.add('hidden');
+      });
 
       function applyLightingPreset(preset) {
         document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.lighting === preset));
@@ -1692,7 +1777,7 @@
       document.querySelectorAll('.preset-btn').forEach(btn => {
         btn.addEventListener('click', () => applyLightingPreset(btn.dataset.lighting));
       });
-      applyLightingPreset('sunset'); // Start with vibrant Golden Sunset lighting!
+      applyLightingPreset('sunset');
 
       document.getElementById('slider-exposure').addEventListener('input', (e) => {
         const val = parseFloat(e.target.value);
@@ -1879,11 +1964,11 @@
             tuningOptionsEl.appendChild(btn);
           });
         } else if (tab === 'import') {
-          tuningTitleEl.textContent = 'Import Custom 3D Car (.GLB / .GLTF)';
+          tuningTitleEl.textContent = 'Import Custom 3D Car (.GLB)';
 
           const uploadBtn = document.createElement('button');
           uploadBtn.className = 'upload-model-btn';
-          uploadBtn.innerHTML = '📁 UPLOAD .GLB / .GLTF FILE';
+          uploadBtn.innerHTML = '📁 UPLOAD .GLB FILE';
           uploadBtn.onclick = () => document.getElementById('glb-file-input').click();
           tuningOptionsEl.appendChild(uploadBtn);
 
@@ -2006,13 +2091,13 @@
         }
       }
 
-      document.getElementById('btn-mode-garage').onclick = () => switchMode('garage');
-      document.getElementById('btn-mode-drive').onclick = () => switchMode('drive');
-      document.getElementById('btn-cam-toggle').onclick = () => {
+      document.getElementById('btn-mode-garage').addEventListener('click', () => switchMode('garage'));
+      document.getElementById('btn-mode-drive').addEventListener('click', () => switchMode('drive'));
+      document.getElementById('btn-cam-toggle').addEventListener('click', () => {
         chaseCamStyle = (chaseCamStyle + 1) % 3;
         const labels = ['DYNAMIC CHASE', 'LOW STANCE CAM', 'HOOD CAM'];
         document.getElementById('btn-cam-toggle').textContent = `CAMERA: ${labels[chaseCamStyle]} (C)`;
-      };
+      });
 
       // ==========================================
       // 8. VEHICLE PHYSICS & WHEEL ANIMATIONS
@@ -2136,7 +2221,6 @@
       const smoothLookAt = new THREE.Vector3(0, 1, 0);
 
       function updatePhysicsAndAnimations(dt) {
-        // Keep shadow camera & directional sun light centered on player's car
         const rad = (sunAngleDeg * Math.PI) / 180;
         sunLight.position.set(
           carState.pos.x + Math.cos(rad) * 65,
@@ -2216,7 +2300,6 @@
           carState.steerAngle += (0 - carState.steerAngle) * Math.min(1, dt * 6);
         }
 
-        // Apply Transform & Suspension Animations
         carRoot.position.copy(carState.pos);
         carRoot.rotation.y = carState.heading;
 
@@ -2227,7 +2310,6 @@
         chassisGroup.rotation.z = carState.bodyRoll;
         chassisGroup.rotation.x = carState.bodyPitch;
 
-        // Wheel Steering & Rolling Animations
         const wheelRadius = 0.41;
         const wheelAngularVel = (carState.speed / wheelRadius) * dt;
 
@@ -2236,7 +2318,6 @@
           w.spinGroup.rotation.x += w.isLeft ? -wheelAngularVel : wheelAngularVel;
         });
 
-        // Also animate auto-detected wheel nodes in custom .GLB models
         if (usingCustomModel && customWheelNodes.length > 0) {
           customWheelNodes.forEach(node => {
             node.rotation.x += wheelAngularVel;
@@ -2257,7 +2338,6 @@
           }
         }
 
-        // Camera Logic
         if (gameMode === 'garage') {
           if (!isDraggingOrbit) orbitYaw += dt * 0.22;
           const camX = carState.pos.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist;
@@ -2334,7 +2414,13 @@
       });
 
       animate();
-    };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGame);
+    } else {
+      initGame();
+    }
   </script>
 </body>
 </html>
