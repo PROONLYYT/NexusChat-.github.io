@@ -2,20 +2,18 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>NexusChat Messenger Client</title>
-    <link rel="icon" type="image/png" href="favicon.png">
 
     <!-- MQTT Client Library for Real-Time Cross-Device Texting & WebRTC Signaling -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"></script>
 
     <style>
         :root {
-            /* Premium Sophisticated Light Tech Design Tokens */
             --bg-dark: #f8f9fa;
             --bg-dark-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            --bg-panel: rgba(255, 255, 255, 0.75);
-            --bg-sidebar: rgba(241, 243, 245, 0.85);
+            --bg-panel: rgba(255, 255, 255, 0.85);
+            --bg-sidebar: rgba(241, 243, 245, 0.95);
             --primary-accent: #0077ff;
             --primary-hover: #0055cc;
             --primary-glow: rgba(0, 119, 255, 0.2);
@@ -30,24 +28,24 @@
             --gold-accent: #e0a800;
             --pink-neon: #d63384;
             
-            /* Custom Form Specific Tokens */
             --login-card-bg: #ffffff;
             --login-input-bg: #f1f3f5;
             --login-btn-primary: #0077ff;
             --login-btn-hover: #0055cc;
             
-            /* UI Sizing Anchors */
             --nav-rail-width: 72px;
             --sidebar-width: 300px;
         }
 
         *, *:before, *:after {
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body, html {
             width: 100%;
             height: 100%;
+            height: 100dvh;
             margin: 0;
             padding: 0;
             background: var(--bg-dark);
@@ -60,42 +58,30 @@
             -webkit-user-select: none;
         }
 
-        /* Scannable Scrollbar Elements */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.02);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(0, 119, 255, 0.15);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary-accent);
-        }
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.02); }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 119, 255, 0.15); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-accent); }
 
-        /* Cinematic Loading Portal Splash Overlay Styles */
+        /* Splash Portal */
         #splash-loading-portal {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
             background: #ffffff;
             z-index: 9999;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s ease;
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
 
         #splash-loading-portal.hidden {
             opacity: 0;
             transform: scale(1.02);
             pointer-events: none;
+            visibility: hidden;
         }
 
         .splash-logo-container {
@@ -105,7 +91,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
         }
 
         .splash-logo-svg {
@@ -118,7 +103,7 @@
         .splash-headline {
             font-size: 24px;
             font-weight: 700;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
             color: var(--text-main);
             margin-bottom: 6px;
             text-align: center;
@@ -135,7 +120,7 @@
         }
 
         .progress-track-wrapper {
-            width: 240px;
+            width: 220px;
             height: 4px;
             background: rgba(0, 0, 0, 0.05);
             border-radius: 10px;
@@ -150,67 +135,44 @@
         }
 
         @keyframes pulseLogo {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(0, 119, 255, 0.2)); }
-            50% { transform: scale(1.05); filter: drop-shadow(0 0 16px var(--primary-accent)); }
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
         }
 
-        /* Reconstructed Workspace Identity Screen Overlay */
+        /* Login Gate Overlay - Hidden by default until verified no session exists */
         #secure-login-gate-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
             background: #f1f3f5;
             z-index: 8000;
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            transition: opacity 0.5s cubic-bezier(0.25, 1, 0.5, 1), transform 0.5s ease;
+            padding: 16px;
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
 
-        #secure-login-gate-overlay.hidden {
-            opacity: 0;
-            transform: scale(0.98);
-            pointer-events: none;
+        #secure-login-gate-overlay.visible {
+            display: flex;
         }
 
         .login-card-glassmorphic-wrapper {
-            width: 400px;
+            width: 100%;
+            max-width: 400px;
             background: var(--login-card-bg);
             border-radius: 16px;
-            padding: 40px 32px;
+            padding: 32px 24px;
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 20px;
             border: 1px solid var(--border-subtle);
         }
 
-        .login-card-header {
-            text-align: center;
-        }
-
-        .login-title-h1 {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 0 0 6px 0;
-        }
-
-        .login-subtitle-p {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin: 0;
-            line-height: 1.5;
-        }
-
-        .registration-input-group-form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
+        .login-card-header { text-align: center; }
+        .login-title-h1 { font-size: 22px; font-weight: 700; color: var(--text-main); margin: 0 0 6px 0; }
+        .login-subtitle-p { font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+        .registration-input-group-form { display: flex; flex-direction: column; gap: 18px; }
 
         .form-label-node {
             font-size: 11px;
@@ -218,7 +180,7 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: var(--text-muted);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             display: block;
         }
 
@@ -226,10 +188,10 @@
             width: 100%;
             background: var(--login-input-bg);
             border: 1px solid transparent;
-            padding: 12px 14px;
-            border-radius: 8px;
+            padding: 14px;
+            border-radius: 10px;
             color: var(--text-main);
-            font-size: 14px;
+            font-size: 16px; /* Prevents iOS auto-zoom */
             outline: none;
             transition: all 0.2s ease;
         }
@@ -240,11 +202,7 @@
             box-shadow: 0 0 0 3px var(--primary-glow);
         }
 
-        .avatar-file-upload-trigger-container {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+        .avatar-file-upload-trigger-container { display: flex; align-items: center; gap: 14px; }
 
         .avatar-upload-preview-frame {
             width: 52px;
@@ -255,33 +213,25 @@
             align-items: center;
             justify-content: center;
             color: var(--text-muted);
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 600;
             flex-shrink: 0;
             overflow: hidden;
             border: 1px dashed var(--border-subtle);
         }
 
-        .avatar-upload-preview-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .avatar-upload-preview-frame img { width: 100%; height: 100%; object-fit: cover; }
 
         .custom-file-input-facade-btn {
             background: #ffffff;
             border: 1px solid var(--border-subtle);
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 13px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
             font-weight: 600;
             color: var(--text-main);
             cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .custom-file-input-facade-btn:hover {
-            background: var(--login-input-bg);
+            flex: 1;
         }
 
         .submit-portal-access-btn {
@@ -289,34 +239,29 @@
             background: var(--login-btn-primary);
             color: #ffffff;
             border: none;
-            padding: 14px;
-            border-radius: 8px;
-            font-size: 14px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s ease;
-            margin-top: 8px;
+            margin-top: 4px;
         }
 
-        .submit-portal-access-btn:hover {
-            background: var(--login-btn-hover);
-        }
-
-        /* Master Application Layout Window Frame */
+        /* Master Application Layout */
         #app-frame {
             display: flex;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
             opacity: 0;
-            transition: opacity 0.4s ease;
+            transition: opacity 0.3s ease;
             background: var(--bg-dark-gradient);
+            position: relative;
         }
 
-        #app-frame.visible {
-            opacity: 1;
-        }
+        #app-frame.visible { opacity: 1; }
 
-        /* Vertical Global Rail Context Framework Layout */
+        /* Global Navigation Rail */
         .global-nav-rail {
             width: var(--nav-rail-width);
             height: 100%;
@@ -325,14 +270,15 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 24px 0;
-            gap: 16px;
-            z-index: 10;
+            padding: 20px 0;
+            gap: 14px;
+            z-index: 20;
+            flex-shrink: 0;
         }
 
         .rail-tab-item {
-            width: 44px;
-            height: 44px;
+            width: 46px;
+            height: 46px;
             border-radius: 12px;
             background: transparent;
             display: flex;
@@ -344,23 +290,11 @@
             cursor: pointer;
         }
 
-        .rail-tab-item svg {
-            width: 22px;
-            height: 22px;
-            fill: currentColor;
-        }
+        .rail-tab-item svg { width: 22px; height: 22px; fill: currentColor; }
+        .rail-tab-item:hover { color: var(--primary-accent); background: var(--bg-dark); }
+        .rail-tab-item.active { color: var(--primary-accent); background: var(--primary-glow); }
 
-        .rail-tab-item:hover {
-            color: var(--primary-accent);
-            background: var(--bg-dark);
-        }
-
-        .rail-tab-item.active {
-            color: var(--primary-accent);
-            background: var(--primary-glow);
-        }
-
-        /* Standard Sub-context Left Sidebar panel */
+        /* Left Sidebar Panel */
         .sidebar-panel {
             width: var(--sidebar-width);
             min-width: var(--sidebar-width);
@@ -369,51 +303,43 @@
             display: flex;
             flex-direction: column;
             height: 100%;
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            z-index: 15;
+            transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         .sidebar-header {
-            padding: 16px 20px;
+            padding: 14px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            height: 70px;
+            height: 66px;
             border-bottom: 1px solid var(--border-subtle);
+            background: #ffffff;
         }
 
-        .profile-node-area {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
+        .profile-node-area { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
         .user-tag-avatar {
-            width: 36px;
-            height: 36px;
-            background: #ffffff;
-            border: 1px solid var(--border-subtle);
+            width: 38px;
+            height: 38px;
+            background: var(--primary-glow);
+            border: 1px solid var(--border-active);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 700;
             color: var(--primary-accent);
             flex-shrink: 0;
             overflow: hidden;
         }
 
-        .user-tag-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .user-tag-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
         .sidebar-title {
-            font-weight: 600;
-            font-size: 14px;
+            font-weight: 700;
+            font-size: 15px;
             color: var(--text-main);
             white-space: nowrap;
             overflow: hidden;
@@ -421,7 +347,7 @@
         }
 
         .sidebar-tools {
-            padding: 16px 20px;
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -430,74 +356,51 @@
 
         .sm-btn {
             width: 100%;
-            padding: 10px 14px;
+            padding: 11px 14px;
             font-size: 13px;
             font-weight: 600;
             background: #ffffff;
             color: var(--text-main);
             border: 1px solid var(--border-subtle);
-            border-radius: 8px;
-            transition: all 0.15s ease;
+            border-radius: 10px;
             text-align: left;
             cursor: pointer;
         }
 
-        .sm-btn:hover {
-            background: var(--bg-dark);
-            border-color: var(--primary-accent);
-        }
-
-        .sm-btn.danger {
-            color: var(--danger-red);
-        }
-
-        .sm-btn.danger:hover {
-            background: rgba(220, 53, 69, 0.05);
-            border-color: var(--danger-red);
-        }
+        .sm-btn:active { background: var(--bg-dark); }
+        .sm-btn.danger { color: var(--danger-red); }
 
         .shop-trigger-btn {
             width: 100%;
-            padding: 10px 14px;
+            padding: 11px 14px;
             font-size: 13px;
             font-weight: 600;
             background: var(--primary-accent);
             color: #ffffff;
             border: none;
-            border-radius: 8px;
-            transition: all 0.15s ease;
+            border-radius: 10px;
             text-align: center;
             cursor: pointer;
         }
 
-        .shop-trigger-btn:hover {
-            background: var(--primary-hover);
-        }
-
-        .contacts-vertical-stack {
-            flex: 1;
-            overflow-y: auto;
-            padding: 8px 0;
-        }
+        .contacts-vertical-stack { flex: 1; overflow-y: auto; padding: 6px 0; }
 
         .chat-list-row {
-            padding: 12px 20px;
+            padding: 14px 18px;
             display: flex;
             align-items: center;
             gap: 12px;
-            transition: all 0.2s ease;
             cursor: pointer;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
         }
 
-        .chat-list-row:hover, .chat-list-row.active {
-            background: rgba(0, 119, 255, 0.04);
-        }
+        .chat-list-row.active { background: rgba(0, 119, 255, 0.08); }
 
         .row-avatar {
-            font-size: 13px;
-            font-weight: 600;
-            width: 36px;
-            height: 36px;
+            font-size: 14px;
+            font-weight: 700;
+            width: 40px;
+            height: 40px;
             background: #ffffff;
             border: 1px solid var(--border-subtle);
             display: flex;
@@ -514,29 +417,11 @@
             background: var(--primary-glow);
         }
 
-        .row-meta {
-            flex: 1;
-            min-width: 0;
-        }
+        .row-meta { flex: 1; min-width: 0; }
+        .row-name { font-weight: 600; font-size: 14px; margin-bottom: 3px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .row-preview { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .row-name {
-            font-weight: 600;
-            font-size: 13.5px;
-            margin-bottom: 2px;
-            color: var(--text-main);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .row-preview {
-            font-size: 12px;
-            color: var(--text-muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
+        /* Workspace Chat Panel */
         .workspace-panel {
             flex: 1;
             display: flex;
@@ -544,55 +429,125 @@
             background: #ffffff;
             position: relative;
             height: 100%;
+            min-width: 0;
         }
 
         .workspace-header {
-            padding: 0 24px;
+            padding: 0 16px;
             background: var(--bg-panel);
             display: flex;
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border-subtle);
-            height: 70px;
-            box-sizing: border-box;
+            height: 66px;
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            z-index: 5;
+            z-index: 10;
+            gap: 10px;
         }
 
         .header-profile {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .mobile-menu-toggle-btn {
+            display: none;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .mobile-menu-toggle-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .header-title-stack {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
         }
 
         .header-profile .title {
-            font-weight: 600;
+            font-weight: 700;
             font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
+
+        .header-status-pill {
+            font-size: 11px;
+            color: var(--success-green);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success-green);
+            display: inline-block;
+        }
+
+        .call-header-action-button-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .call-action-btn {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-subtle);
+            color: var(--primary-accent);
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .call-action-btn:active { background: var(--primary-glow); }
+        .call-action-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
         .thread-scroll-view {
             flex: 1;
             overflow-y: auto;
-            padding: 24px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            box-sizing: border-box;
-            background: #ffffff;
+            gap: 12px;
+            background: #f8f9fa;
+            user-select: text;
+            -webkit-user-select: text;
         }
 
         .msg-bubble {
-            max-width: 60%;
-            padding: 12px 16px;
-            border-radius: 14px;
-            line-height: 1.5;
-            font-size: 14px;
+            max-width: 78%;
+            padding: 11px 15px;
+            border-radius: 16px;
+            line-height: 1.45;
+            font-size: 14.5px;
             display: flex;
             flex-direction: column;
             word-wrap: break-word;
-            background: var(--bg-dark);
+            background: #ffffff;
             border: 1px solid var(--border-subtle);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
         }
 
         .msg-bubble.sent {
@@ -600,59 +555,42 @@
             color: #ffffff;
             border-color: transparent;
             align-self: flex-end;
-            border-bottom-right-radius: 2px;
+            border-bottom-right-radius: 4px;
         }
 
         .msg-bubble.received {
             align-self: flex-start;
-            border-bottom-left-radius: 2px;
+            border-bottom-left-radius: 4px;
         }
 
         .msg-author {
             font-size: 11px;
             font-weight: 700;
             color: var(--primary-accent);
-            margin-bottom: 4px;
+            margin-bottom: 3px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
 
-        .msg-bubble.sent .msg-author {
-            color: rgba(255, 255, 255, 0.8);
-        }
+        .msg-bubble.sent .msg-author { color: rgba(255, 255, 255, 0.85); }
 
-        .msg-footer {
-            font-size: 10px;
-            color: var(--text-muted);
-            margin-top: 6px;
-            align-self: flex-end;
-        }
-
-        .msg-bubble.sent .msg-footer {
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        /* Voice Message Audio Node Controller Styles */
+        /* Voice Message Node */
         .voice-memo-node-frame {
             display: flex;
             align-items: center;
-            gap: 12px;
-            background: rgba(0, 0, 0, 0.03);
-            border: 1px solid var(--border-subtle);
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.04);
             padding: 8px 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             margin-top: 4px;
-            min-width: 220px;
+            min-width: 190px;
         }
 
-        .msg-bubble.sent .voice-memo-node-frame {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: transparent;
-        }
+        .msg-bubble.sent .voice-memo-node-frame { background: rgba(255, 255, 255, 0.18); }
         
         .voice-play-trigger-btn {
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             background: #ffffff;
             border: none;
@@ -661,277 +599,142 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            flex-shrink: 0;
         }
 
-        .voice-play-trigger-btn svg {
-            width: 14px;
-            height: 14px;
-            fill: currentColor;
-        }
-        
-        .voice-waveform-simulation {
-            flex: 1;
-            height: 16px;
-            display: flex;
-            align-items: center;
-            gap: 3px;
-        }
-        
-        .waveform-bar-element {
-            width: 3px;
-            height: 10px;
-            background: rgba(0, 0, 0, 0.15);
-            border-radius: 2px;
-        }
-
-        .msg-bubble.sent .waveform-bar-element {
-            background: rgba(255, 255, 255, 0.4);
-        }
-        
-        .waveform-bar-element.active-pulse {
-            background: var(--primary-accent);
-            animation: simulateVoiceWave 0.6s ease infinite alternate;
-        }
-
-        .msg-bubble.sent .waveform-bar-element.active-pulse {
-            background: #ffffff;
-        }
+        .voice-play-trigger-btn svg { width: 15px; height: 15px; fill: currentColor; }
+        .voice-waveform-simulation { flex: 1; height: 16px; display: flex; align-items: center; gap: 3px; }
+        .waveform-bar-element { width: 3px; height: 10px; background: rgba(0, 0, 0, 0.2); border-radius: 2px; }
+        .msg-bubble.sent .waveform-bar-element { background: rgba(255, 255, 255, 0.5); }
+        .waveform-bar-element.active-pulse { background: var(--primary-accent); animation: simulateVoiceWave 0.6s ease infinite alternate; }
+        .msg-bubble.sent .waveform-bar-element.active-pulse { background: #ffffff; }
 
         @keyframes simulateVoiceWave {
             0% { height: 4px; }
             100% { height: 16px; }
         }
 
+        /* Bottom Input Dock */
         .input-dock-bar {
-            padding: 16px 24px;
+            padding: 10px 12px;
             background: #ffffff;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
             border-top: 1px solid var(--border-subtle);
-            height: 75px;
-            box-sizing: border-box;
+            min-height: 68px;
             position: relative;
         }
 
         .input-dock-bar input[type="text"] {
             flex: 1;
+            min-width: 0;
             background: var(--login-input-bg);
             border: 1px solid transparent;
-            padding: 12px 16px;
-            border-radius: 8px;
+            padding: 12px 14px;
+            border-radius: 20px;
             color: var(--text-main);
-            font-size: 14px;
+            font-size: 16px; /* Prevents mobile zoom */
             outline: none;
-            transition: all 0.2s ease;
         }
 
         .input-dock-bar input[type="text"]:focus {
             background: #ffffff;
             border-color: var(--primary-accent);
-            box-shadow: 0 0 0 3px var(--primary-glow);
         }
 
         .cooldown-progress-track {
             position: absolute;
-            bottom: 0;
+            top: 0;
             left: 0;
             height: 2px;
             width: 100%;
-            background: transparent;
             pointer-events: none;
         }
 
-        .cooldown-progress-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--primary-accent);
-        }
+        .cooldown-progress-fill { height: 100%; width: 0%; background: var(--primary-accent); }
 
         .emoji-trigger-node-btn, .mic-record-trigger-btn {
-            background: transparent;
+            background: var(--bg-dark);
             border: none;
             color: var(--text-muted);
-            padding: 8px;
-            border-radius: 8px;
-            transition: all 0.15s ease;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 38px;
-            height: 38px;
+            width: 42px;
+            height: 42px;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
-        .emoji-trigger-node-btn svg, .mic-record-trigger-btn svg {
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
-        }
-
-        .emoji-trigger-node-btn:hover, .mic-record-trigger-btn:hover {
-            color: var(--primary-accent);
-            background: var(--bg-dark);
-        }
-        
-        .mic-record-trigger-btn.recording-active {
-            color: var(--danger-red);
-            background: rgba(220, 53, 69, 0.08);
-        }
+        .emoji-trigger-node-btn svg, .mic-record-trigger-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        .mic-record-trigger-btn.recording-active { color: #ffffff; background: var(--danger-red); animation: pulseLogo 1s infinite; }
 
         .emoji-picker-matrix-overlay {
             position: absolute;
-            bottom: 85px;
-            right: 24px;
-            width: 300px;
-            height: 220px;
+            bottom: 76px;
+            right: 12px;
+            width: 280px;
+            height: 200px;
             background: #ffffff;
             border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
             display: none;
             flex-direction: column;
             z-index: 1000;
         }
 
-        .emoji-picker-header {
-            padding: 12px;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            border-bottom: 1px solid var(--border-subtle);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .emoji-grid-scroller {
-            flex: 1;
-            overflow-y: auto;
-            padding: 12px;
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-        }
-
-        .emoji-grid-item-cell {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            transition: all 0.15s ease;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-
-        .emoji-grid-item-cell svg {
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
-        }
-
-        .emoji-grid-item-cell:hover {
-            background: var(--primary-glow);
-            color: var(--primary-accent);
-        }
+        .emoji-picker-header { padding: 10px 14px; font-size: 11px; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); text-transform: uppercase; }
+        .emoji-grid-scroller { flex: 1; overflow-y: auto; padding: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .emoji-grid-item-cell { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 8px; cursor: pointer; color: var(--text-muted); }
+        .emoji-grid-item-cell svg { width: 20px; height: 20px; fill: currentColor; }
 
         .send-btn {
-            background: transparent;
-            color: var(--primary-accent);
-            border: 1px solid var(--primary-accent);
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 13px;
-            transition: all 0.15s ease;
-            cursor: pointer;
-        }
-
-        .send-btn:hover {
             background: var(--primary-accent);
             color: #ffffff;
-        }
-
-        .send-btn:disabled {
-            border-color: var(--border-subtle);
-            color: var(--text-muted);
-            background: transparent;
-            cursor: not-allowed;
-        }
-
-        .call-header-action-button-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .call-action-btn {
-            background: transparent;
-            border: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            width: 38px;
-            height: 38px;
-            border-radius: 8px;
-            transition: all 0.15s ease;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
-        .call-action-btn:hover {
-            color: var(--primary-accent);
-            border-color: var(--primary-accent);
-            background: var(--bg-dark);
-        }
+        .send-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        .send-btn:disabled { background: var(--border-subtle); color: var(--text-muted); cursor: not-allowed; }
 
-        .call-action-btn svg {
-            width: 18px;
-            height: 18px;
-            fill: currentColor;
-        }
-
-        /* IMMERSIVE LIGHT CALLING INTERFACE SYSTEM LAYERS */
+        /* Fullscreen Call Overlay */
         .call-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
             background-color: #ffffff;
             z-index: 10000;
             display: none;
             flex-direction: column;
             justify-content: space-between;
-            padding: 40px;
-            transition: all 0.3s ease;
+            padding: 24px 20px 36px 20px;
         }
 
-        .call-top-meta-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-        }
+        .call-top-meta-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; z-index: 5; }
 
         .call-secure-lock-badge {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             font-size: 12px;
+            font-weight: 600;
             color: var(--success-green);
-            background: rgba(40, 167, 69, 0.06);
-            padding: 6px 14px;
+            background: rgba(40, 167, 69, 0.08);
+            padding: 6px 12px;
             border-radius: 20px;
         }
 
-        .call-secure-lock-badge svg {
-            width: 14px;
-            height: 14px;
-            fill: currentColor;
-        }
+        .call-secure-lock-badge svg { width: 14px; height: 14px; fill: currentColor; }
 
         .call-viewport-center-stage {
             flex: 1;
@@ -941,34 +744,30 @@
             justify-content: center;
             position: relative;
             width: 100%;
+            margin: 16px 0;
         }
 
-        .call-voice-profile-card-center {
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+        .call-voice-profile-card-center { text-align: center; display: flex; flex-direction: column; align-items: center; }
 
         .call-voice-avatar-node {
-            width: 110px;
-            height: 110px;
+            width: 104px;
+            height: 104px;
             border-radius: 50%;
-            background-color: var(--bg-dark);
-            border: 1px solid var(--border-subtle);
-            margin: 0 auto 20px auto;
+            background-color: var(--primary-glow);
+            border: 2px solid var(--primary-accent);
+            margin: 0 auto 18px auto;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 40px;
+            font-size: 38px;
             font-weight: 700;
             color: var(--primary-accent);
             animation: pulseCallingAvatar 2s infinite;
         }
 
         @keyframes pulseCallingAvatar {
-            0% { box-shadow: 0 0 0 0 rgba(0, 119, 255, 0.15); }
-            70% { box-shadow: 0 0 0 20px rgba(0, 119, 255, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(0, 119, 255, 0.25); }
+            70% { box-shadow: 0 0 0 22px rgba(0, 119, 255, 0); }
             100% { box-shadow: 0 0 0 0 rgba(0, 119, 255, 0); }
         }
 
@@ -976,31 +775,19 @@
             color: var(--text-muted);
             margin-top: 10px;
             font-size: 14px;
+            font-weight: 500;
             background: var(--bg-dark);
-            padding: 4px 14px;
+            padding: 6px 16px;
             border-radius: 20px;
             border: 1px solid var(--border-subtle);
         }
 
-        .call-equalizer-bars-container {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            height: 32px;
-            margin-top: 24px;
-        }
-
-        .call-equalizer-bar-unit {
-            width: 3px;
-            height: 12px;
-            background-color: var(--primary-accent);
-            border-radius: 2px;
-            animation: equalizeCallAudioStream 0.6s ease-in-out infinite alternate;
-        }
-        .call-equalizer-bar-unit:nth-child(2) { animation-delay: 0.1s; height: 20px; }
-        .call-equalizer-bar-unit:nth-child(3) { animation-delay: 0.2s; height: 28px; }
-        .call-equalizer-bar-unit:nth-child(4) { animation-delay: 0.3s; height: 16px; }
-        .call-equalizer-bar-unit:nth-child(5) { animation-delay: 0.15s; height: 22px; }
+        .call-equalizer-bars-container { display: flex; align-items: center; gap: 6px; height: 32px; margin-top: 24px; }
+        .call-equalizer-bar-unit { width: 4px; height: 14px; background-color: var(--primary-accent); border-radius: 2px; animation: equalizeCallAudioStream 0.6s ease-in-out infinite alternate; }
+        .call-equalizer-bar-unit:nth-child(2) { animation-delay: 0.1s; height: 22px; }
+        .call-equalizer-bar-unit:nth-child(3) { animation-delay: 0.2s; height: 30px; }
+        .call-equalizer-bar-unit:nth-child(4) { animation-delay: 0.3s; height: 18px; }
+        .call-equalizer-bar-unit:nth-child(5) { animation-delay: 0.15s; height: 24px; }
 
         @keyframes equalizeCallAudioStream {
             0% { transform: scaleY(0.5); }
@@ -1009,74 +796,39 @@
 
         .call-immersive-video-viewport {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #f1f3f5;
+            inset: 0;
+            background: #111418;
             display: none;
             align-items: center;
             justify-content: center;
-            border-radius: 16px;
+            border-radius: 18px;
             overflow: hidden;
         }
 
-        .call-remote-video-feed-facade {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .call-remote-video-feed-facade video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            position: absolute;
-            top: 0;
-            left: 0;
-        }
+        .call-remote-video-feed-facade { width: 100%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
+        .call-remote-video-feed-facade video { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 
         .call-floating-local-pip {
             position: absolute;
-            bottom: 24px;
-            right: 24px;
-            width: 120px;
-            height: 160px;
-            background: #ffffff;
-            border: 1px solid var(--border-subtle);
+            bottom: 16px;
+            right: 16px;
+            width: 100px;
+            height: 140px;
+            background: #212529;
+            border: 2px solid rgba(255,255,255,0.2);
             border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
             z-index: 1020;
             overflow: hidden;
         }
 
-        .call-floating-local-pip video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            position: absolute;
-            top: 0;
-            left: 0;
-        }
+        .call-floating-local-pip video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 
-        .call-controls-row-footer {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 16px;
-            width: 100%;
-        }
+        .call-controls-row-footer { display: flex; justify-content: center; align-items: center; gap: 16px; width: 100%; z-index: 5; }
 
         .call-action-circle-round-btn {
-            width: 52px;
-            height: 52px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
             border: 1px solid var(--border-subtle);
             cursor: pointer;
@@ -1084,341 +836,145 @@
             align-items: center;
             justify-content: center;
             color: var(--text-main);
-            transition: all 0.2s ease;
             background-color: #ffffff;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
         }
 
-        .call-action-circle-round-btn:hover {
-            transform: scale(1.05);
-            background-color: var(--bg-dark);
-        }
+        .call-action-circle-round-btn svg { width: 22px; height: 22px; fill: currentColor; }
+        .call-action-circle-round-btn.active-triggered { background-color: var(--primary-glow); color: var(--primary-accent); border-color: var(--primary-accent); }
+        .call-action-circle-round-btn.hangup-btn-style { background-color: var(--danger-red); color: #ffffff; border: none; }
+        .call-action-circle-round-btn.accept-btn-style { background-color: var(--success-green); color: #ffffff; border: none; animation: pulseLogo 1.2s infinite; }
 
-        .call-action-circle-round-btn svg {
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
-        }
+        /* States Hub */
+        .states-hub-container-view { padding: 14px 16px; background: #ffffff; border-bottom: 1px solid var(--border-subtle); display: none; flex-direction: column; gap: 10px; }
+        .states-header-row { display: flex; align-items: center; justify-content: space-between; }
+        .states-row-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+        .states-carousel-scroller-track { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+        .state-content-card-node { width: 92px; height: 130px; border-radius: 12px; border: 1px solid var(--border-subtle); background: #212529; flex-shrink: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; }
+        .state-media-preview-element { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; z-index: 1; }
+        .state-author-tag { font-size: 11px; font-weight: 600; color: #ffffff; z-index: 2; text-shadow: 0 1px 4px rgba(0,0,0,0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .call-action-circle-round-btn.mute-btn-style.active-triggered,
-        .call-action-circle-round-btn.cam-btn-style.active-triggered,
-        .call-action-circle-round-btn.screen-btn-style.active-triggered {
-            background-color: var(--primary-glow);
-            color: var(--primary-accent);
-            border-color: var(--primary-accent);
-        }
-
-        .call-action-circle-round-btn.hangup-btn-style {
-            background-color: var(--danger-red);
-            color: #ffffff;
-            border: none;
-        }
-        .call-action-circle-round-btn.hangup-btn-style:hover {
-            background-color: var(--danger-hover);
-        }
-
-        .call-action-circle-round-btn.accept-btn-style {
-            background-color: var(--success-green);
-            color: #ffffff;
-            border: none;
-        }
-
-        .states-hub-container-view {
-            padding: 16px 24px;
-            background: var(--bg-dark);
-            border-bottom: 1px solid var(--border-subtle);
-            display: none;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .states-header-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .states-row-title {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-muted);
-        }
-        .states-carousel-scroller-track {
-            display: flex;
-            gap: 12px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-        }
-        .state-content-card-node {
-            width: 100px;
-            height: 140px;
-            border-radius: 10px;
-            border: 1px solid var(--border-subtle);
-            background: #ffffff;
-            flex-shrink: 0;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            padding: 10px;
-        }
-        .state-media-preview-element {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 1;
-        }
-        .state-author-tag {
-            font-size: 11px;
-            font-weight: 600;
-            color: #ffffff;
-            z-index: 2;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        #nexus-shop-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: #ffffff;
-            z-index: 5000;
-            display: none;
-            flex-direction: column;
-            box-sizing: border-box;
-        }
-        .shop-header-navbar {
-            height: 70px;
-            background: #ffffff;
-            border-bottom: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 24px;
-            box-sizing: border-box;
-        }
-        .back-nav-link {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--bg-dark);
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border-subtle);
-            transition: all 0.15s ease;
-        }
-        .back-nav-link:hover {
-            color: var(--text-main);
-            border-color: var(--text-muted);
-        }
-        .shop-headline-title {
-            font-weight: 700;
-            font-size: 16px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-main);
-        }
-        .balance-container-pill {
-            background: rgba(224, 168, 0, 0.06);
-            border: 1px solid var(--gold-accent);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-weight: 600;
-            color: var(--gold-accent);
-            font-size: 13px;
-        }
-        .shop-showcase-scroller {
-            flex: 1;
-            overflow-y: auto;
-            padding: 32px;
-            background: var(--bg-dark);
-        }
-        .shop-items-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .shop-item-card {
-            background: #ffffff;
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-        }
-        .item-badge-exclusive {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            background: var(--pink-neon);
-            color: #ffffff;
-            font-size: 9px;
-            font-weight: 700;
-            padding: 3px 6px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            z-index: 3;
-        }
-        .item-graphic-wrapper {
-            height: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 12px;
-        }
-        .item-graphic-icon-container {
-            width: 44px;
-            height: 44px;
-            color: var(--primary-accent);
-        }
-        .item-meta-name {
-            font-size: 15px;
-            font-weight: 600;
-            margin-bottom: 4px;
-            color: var(--text-main);
-        }
-        .item-meta-desc {
-            font-size: 12px;
-            color: var(--text-muted);
-            line-height: 1.4;
-            margin-bottom: 16px;
-            flex: 1;
-        }
-        .item-action-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .item-price-tag {
-            font-weight: 700;
-            font-size: 13px;
-            color: var(--gold-accent);
-        }
-        .buy-action-trigger {
-            background: transparent;
-            color: var(--primary-accent);
-            border: 1px solid var(--primary-accent);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .buy-action-trigger:hover {
-            background: var(--primary-accent);
-            color: #ffffff;
-        }
-        .buy-action-trigger.unlocked {
-            background: rgba(40, 167, 69, 0.08) !important;
-            border-color: var(--success-green) !important;
-            color: var(--success-green) !important;
-            cursor: default;
-        }
+        /* Storefront & Modals */
+        #nexus-shop-screen { position: fixed; inset: 0; background-color: #ffffff; z-index: 5000; display: none; flex-direction: column; }
+        .shop-header-navbar { height: 64px; background: #ffffff; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+        .back-nav-link { font-size: 12px; font-weight: 600; color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 4px; background: var(--bg-dark); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); }
+        .shop-headline-title { font-weight: 700; font-size: 14px; text-transform: uppercase; }
+        .balance-container-pill { background: rgba(224, 168, 0, 0.08); border: 1px solid var(--gold-accent); padding: 5px 10px; border-radius: 20px; font-weight: 600; color: var(--gold-accent); font-size: 11px; }
+        .shop-showcase-scroller { flex: 1; overflow-y: auto; padding: 16px; background: var(--bg-dark); }
+        .shop-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; max-width: 1200px; margin: 0 auto; }
+        .shop-item-card { background: #ffffff; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; }
+        .item-graphic-wrapper { height: 70px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .item-graphic-icon-container { width: 40px; height: 40px; color: var(--primary-accent); }
+        .item-meta-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .item-meta-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; margin-bottom: 14px; flex: 1; }
+        .item-action-row { display: flex; align-items: center; justify-content: space-between; }
+        .item-price-tag { font-weight: 700; font-size: 13px; color: var(--gold-accent); }
+        .buy-action-trigger { background: var(--primary-accent); color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; }
+        .buy-action-trigger.unlocked { background: rgba(40, 167, 69, 0.1) !important; color: var(--success-green) !important; cursor: default; }
 
         .nexus-gate-premium-modal-wrapper {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0,0,0,0.3);
+            inset: 0;
+            background: rgba(0,0,0,0.45);
             backdrop-filter: blur(4px);
             z-index: 9500;
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
         }
-        .premium-card-container {
-            width: 100%;
-            max-width: 400px;
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            text-align: center;
-            box-shadow: 0 12px 36px rgba(0,0,0,0.1);
-            border: 1px solid var(--border-subtle);
+        .premium-card-container { width: 100%; max-width: 400px; background: #ffffff; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.15); }
+        .premium-card-title { font-size: 18px; font-weight: 700; margin: 0; }
+        .premium-card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 0; }
+        .premium-link-input-display { width: 100%; background: var(--bg-dark); border: 1px solid var(--border-subtle); padding: 10px; border-radius: 10px; color: var(--primary-accent); font-family: monospace; font-size: 12px; text-align: left; word-break: break-all; user-select: all; }
+        .premium-action-row-buttons { display: flex; gap: 10px; margin-top: 4px; }
+        .premium-btn-action { flex: 1; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
+        .premium-btn-action.paypal-primary { background: var(--primary-accent); color: #ffffff; }
+        .premium-btn-action.dismiss-secondary { background: var(--bg-dark); border: 1px solid var(--border-subtle); color: var(--text-main); }
+
+        /* Mobile Drawer Backdrop */
+        .mobile-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 14;
         }
-        .premium-card-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 0;
-        }
-        .premium-card-desc {
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.5;
-            margin: 0;
-        }
-        .premium-link-input-display {
-            width: 100%;
-            background: var(--bg-dark);
-            border: 1px solid var(--border-subtle);
-            padding: 10px;
-            border-radius: 8px;
-            color: var(--primary-accent);
-            font-family: monospace;
-            font-size: 12px;
-            text-align: left;
-            word-break: break-all;
-            user-select: all;
-        }
-        .premium-action-row-buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 4px;
-        }
-        .premium-btn-action {
-            flex: 1;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            text-decoration: none;
-            display: inline-block;
-        }
-        .premium-btn-action.paypal-primary {
-            background: var(--primary-accent);
-            color: #ffffff;
-        }
-        .premium-btn-action.paypal-primary:hover {
-            background: var(--primary-hover);
-        }
-        .premium-btn-action.dismiss-secondary {
-            background: var(--bg-dark);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-main);
-        }
-        .premium-btn-action.dismiss-secondary:hover {
-            background: #e9ecef;
+
+        /* ==========================================================================
+           MOBILE RESPONSIVE ARCHITECTURE (<= 768px)
+           ========================================================================== */
+        @media (max-width: 768px) {
+            .mobile-menu-toggle-btn {
+                display: flex;
+            }
+
+            /* Convert left rail into a sleek bottom navigation bar on mobile */
+            .global-nav-rail {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                height: 58px;
+                flex-direction: row;
+                justify-content: space-around;
+                padding: 0 8px;
+                border-right: none;
+                border-top: 1px solid var(--border-subtle);
+                z-index: 30;
+            }
+
+            .rail-tab-item {
+                width: 44px;
+                height: 44px;
+            }
+
+            /* Adjust main workspace to sit cleanly above the bottom nav bar */
+            .workspace-panel {
+                height: calc(100dvh - 58px);
+            }
+
+            /* Slide-out Drawer for Sidebar */
+            .sidebar-panel {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 58px;
+                height: calc(100dvh - 58px);
+                width: 82%;
+                max-width: 310px;
+                min-width: unset;
+                transform: translateX(-105%);
+                box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+                z-index: 25;
+            }
+
+            .sidebar-panel.mobile-open {
+                transform: translateX(0);
+            }
+
+            .mobile-sidebar-backdrop.mobile-open {
+                display: block;
+            }
+
+            .msg-bubble {
+                max-width: 86%;
+            }
+
+            .call-floating-local-pip {
+                width: 90px;
+                height: 125px;
+                bottom: 12px;
+                right: 12px;
+            }
         }
     </style>
 </head>
 <body>
+
+    <!-- Hidden Audio Element for Remote Voice Calls -->
+    <audio id="remoteWebrtcAudioElement" autoplay playsinline></audio>
 
     <!-- Cinematic Loading Portal Splash Overlay -->
     <div id="splash-loading-portal">
@@ -1426,36 +982,36 @@
             <svg class="splash-logo-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
         </div>
         <div class="splash-headline">NexusChat Client</div>
-        <div class="splash-user-subtitle" id="splash-user-target">Initializing Network Topology...</div>
+        <div class="splash-user-subtitle" id="splash-user-target">Restoring Session...</div>
         <div class="progress-track-wrapper">
             <div class="progress-bar-fill" id="splash-bar-fill"></div>
         </div>
     </div>
 
-    <!-- Redesigned Light Workstation Identity Overlay Layer -->
+    <!-- Workstation Identity Overlay Layer (Only shown when no saved profile exists) -->
     <div id="secure-login-gate-overlay">
         <div class="login-card-glassmorphic-wrapper">
             <div class="login-card-header">
                 <h1 class="login-title-h1">Workspace Identity</h1>
-                <p class="login-subtitle-p">Set your client variables to connect to live online signaling pipelines</p>
+                <p class="login-subtitle-p">Set your handle once — saved automatically across reloads</p>
             </div>
 
-            <form class="registration-input-group-form" onsubmit="event.preventDefault();">
+            <form class="registration-input-group-form" onsubmit="event.preventDefault(); executeManualProfileCommit();">
                 <div>
                     <label class="form-label-node">Display Handle Name</label>
-                    <input type="text" id="portal-username-input-node" class="form-text-input-field" placeholder="e.g. DeveloperNode" required>
+                    <input type="text" id="portal-username-input-node" class="form-text-input-field" placeholder="e.g. Alex" autocomplete="nickname" required>
                 </div>
                 
                 <div>
-                    <label class="form-label-node">Avatar Profile Configuration Asset</label>
+                    <label class="form-label-node">Avatar Photo (Optional)</label>
                     <div class="avatar-file-upload-trigger-container">
                         <div class="avatar-upload-preview-frame" id="portal-avatar-preview-box">?</div>
                         <input type="file" id="portal-avatar-file-input" accept="image/*" style="display: none;" onchange="handleLocalAvatarSelection(event)">
-                        <button type="button" class="custom-file-input-facade-btn" onclick="document.getElementById('portal-avatar-file-input').click()">Upload Photo Asset</button>
+                        <button type="button" class="custom-file-input-facade-btn" onclick="document.getElementById('portal-avatar-file-input').click()">Choose Photo</button>
                     </div>
                 </div>
 
-                <button type="button" class="submit-portal-access-btn" onclick="executeManualProfileCommit()">Enter App Matrix</button>
+                <button type="submit" class="submit-portal-access-btn">Enter App Matrix</button>
             </form>
         </div>
     </div>
@@ -1463,60 +1019,48 @@
     <!-- Invite Generator Notification Display Modal -->
     <div id="nexus-invite-portal-overlay" class="nexus-gate-premium-modal-wrapper">
         <div class="premium-card-container">
-            <h2 class="premium-card-title">Routing Pointer Synchronized</h2>
-            <p class="premium-card-desc">Your private routing parameters have populated. Distribute the string sequence below to construct end-to-end sessions:</p>
-            <textarea class="premium-link-input-display" id="nexus-invite-modal-textarea-display" readonly style="height: 60px; resize: none;"></textarea>
+            <h2 class="premium-card-title">Private Room Link Ready</h2>
+            <p class="premium-card-desc">Send this link to your friend (even in Sri Lanka). When they open it, you will both be connected to the exact same private signaling channel for chat & calls:</p>
+            <textarea class="premium-link-input-display" id="nexus-invite-modal-textarea-display" readonly style="height: 68px; resize: none;"></textarea>
             <div class="premium-action-row-buttons">
-                <button class="premium-btn-action paypal-primary" onclick="executeManualModalCopyPattern()">Copy Sequence</button>
-                <button class="premium-btn-action dismiss-secondary" onclick="document.getElementById('nexus-invite-portal-overlay').style.display = 'none'">Dismiss</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Live Limit Subscription Target Overlay Frame -->
-    <div id="nexus-premium-upgrade-overlay" class="nexus-gate-premium-modal-wrapper">
-        <div class="premium-card-container">
-            <h2 class="premium-card-title">Call Duration Matrix Limit</h2>
-            <p class="premium-card-desc">You have encountered the maximum runtime threshold. Upgrade to unlock boundless communications pipelines.</p>
-            <div class="premium-action-row-buttons">
-                <a href="https://www.paypal.com" target="_blank" rel="noopener noreferrer" class="premium-btn-action paypal-primary">Upgrade Portal</a>
-                <button class="premium-btn-action dismiss-secondary" onclick="closePremiumLimitOverlayReset()">Acknowledge</button>
+                <button class="premium-btn-action paypal-primary" id="copy-invite-btn" onclick="executeManualModalCopyPattern()">Copy Link</button>
+                <button class="premium-btn-action dismiss-secondary" onclick="document.getElementById('nexus-invite-portal-overlay').style.display = 'none'">Done</button>
             </div>
         </div>
     </div>
 
     <div id="app-frame">
+        <!-- Mobile Drawer Backdrop -->
+        <div class="mobile-sidebar-backdrop" id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+
         <div class="global-nav-rail">
-            <div class="rail-tab-item active" id="tab-node-chat" onclick="switchGlobalRailContext('chat')" title="Home Messaging Matrix">
+            <div class="rail-tab-item active" id="tab-node-chat" onclick="switchGlobalRailContext('chat')" title="Chats">
                 <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
             </div>
-            <div class="rail-tab-item" id="tab-node-groups" onclick="switchGlobalRailContext('groups')" title="Group Systems Hub">
+            <div class="rail-tab-item" id="tab-node-groups" onclick="switchGlobalRailContext('groups')" title="Groups">
                 <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
             </div>
-            <div class="rail-tab-item" id="tab-node-states" onclick="switchGlobalRailContext('states')" title="Live Status Connections">
+            <div class="rail-tab-item" id="tab-node-states" onclick="switchGlobalRailContext('states')" title="States">
                 <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93z"/></svg>
             </div>
-            <div class="rail-tab-item" id="tab-node-settings" onclick="switchGlobalRailContext('settings')" title="Core Workstation Configuration">
+            <div class="rail-tab-item" id="tab-node-settings" onclick="switchGlobalRailContext('settings')" title="Settings">
                 <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-            </div>
-            <div class="rail-tab-item" id="tab-node-integrations" onclick="switchGlobalRailContext('integrations')" title="Extensions Platform">
-                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5v5h4v7h6v-7h4V9zm-2 3h-4v7h-2v-7H7v-1h4V5h2v6h4v1z"/></svg>
             </div>
         </div>
         
-        <div class="sidebar-panel">
+        <div class="sidebar-panel" id="sidebar-panel">
             <div class="sidebar-header">
                 <div class="profile-node-area">
                     <div class="user-tag-avatar" id="my-avatar-node">N</div>
-                    <div class="sidebar-title" id="my-username-node">Connecting Hub...</div>
+                    <div class="sidebar-title" id="my-username-node">Connecting...</div>
                 </div>
             </div>
             
             <div class="sidebar-tools" id="sidebar-context-controls-box">
                 <button class="shop-trigger-btn" onclick="openPremiumStorefront()">Open Nexus Shop</button>
                 <button class="sm-btn" id="sidebar-action-primary-btn" onclick="triggerChannelCreation()">+ New Channel Stream</button>
-                <button class="sm-btn" style="border-color: var(--gold-accent); color: var(--gold-accent);" onclick="generatePrivateFriendMatrixCode()">Generate Invite String</button>
-                <button class="sm-btn danger" onclick="performProfileHardwareReset()">Reset Active Session Container</button>
+                <button class="sm-btn" style="border-color: var(--gold-accent); color: var(--gold-accent);" onclick="generatePrivateFriendMatrixCode()">Invite Friend (Private Call Link)</button>
+                <button class="sm-btn danger" onclick="performProfileHardwareReset()">Log Out / Change Name</button>
             </div>
             
             <div class="contacts-vertical-stack" id="contacts-vertical-stack"></div>
@@ -1525,14 +1069,20 @@
         <div class="workspace-panel">
             <div class="workspace-header">
                 <div class="header-profile">
-                    <div class="title" id="active-chat-headline-node">Global Public Lobby</div>
+                    <button class="mobile-menu-toggle-btn" onclick="toggleMobileSidebar(true)" title="Open Channels & Menu">
+                        <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                    </button>
+                    <div class="header-title-stack">
+                        <div class="title" id="active-chat-headline-node">Global Public Lobby</div>
+                        <div class="header-status-pill" id="mqtt-status-indicator"><span class="status-dot"></span> Connecting...</div>
+                    </div>
                 </div>
                 
                 <div class="call-header-action-button-group">
-                    <button class="call-action-btn" onclick="launchAdvancedOverlayCallingView(false)" title="Secure Voice Call Session">
+                    <button class="call-action-btn" onclick="launchAdvancedOverlayCallingView(false)" title="Voice Call">
                         <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1.01C8.7 6.31 8.5 5.12 8.5 3.9c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.52c0-.55-.45-1-1-1z"/></svg>
                     </button>
-                    <button class="call-action-btn" onclick="launchAdvancedOverlayCallingView(true)" title="Secure Video Call Session">
+                    <button class="call-action-btn" onclick="launchAdvancedOverlayCallingView(true)" title="Video Call">
                         <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
                     </button>
                 </div>
@@ -1540,28 +1090,28 @@
 
             <div class="states-hub-container-view" id="states-hub-engagement-view">
                 <div class="states-header-row">
-                    <span class="states-row-title">Live Connections engagement track</span>
+                    <span class="states-row-title">Live Connections Status</span>
                     <input type="file" id="states-media-file-capture-pipe" accept="video/*,image/*" style="display: none;" onchange="processNewStateMediaUpload(event)">
-                    <button class="sm-btn" style="width: auto; padding: 6px 12px;" onclick="document.getElementById('states-media-file-capture-pipe').click()">Publish State</button>
+                    <button class="sm-btn" style="width: auto; padding: 6px 12px;" onclick="document.getElementById('states-media-file-capture-pipe').click()">+ Post State</button>
                 </div>
                 <div class="states-carousel-scroller-track" id="states-carousel-scroller-track"></div>
             </div>
 
-            <!-- INTERACTIVE REAL OVERLAY TELEPHONY SYSTEM LAYER (With Ringing States) -->
+            <!-- FULLSCREEN CALL OVERLAY -->
             <div class="call-overlay" id="premiumCallOverlayStage">
                 <div class="call-top-meta-bar">
                     <div class="call-secure-lock-badge">
                         <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/></svg>
-                        <span>E2EE Telephony Active</span>
+                        <span>Global WebRTC P2P</span>
                     </div>
-                    <div style="font-size: 13px; color: var(--text-muted);" id="callMediaCategoryHeaderLabel">Audio Signal Line</div>
+                    <div style="font-size: 13px; color: var(--text-muted); font-weight: 600;" id="callMediaCategoryHeaderLabel">Audio Line</div>
                 </div>
 
                 <div class="call-viewport-center-stage">
                     <div class="call-voice-profile-card-center" id="overlayVoiceFrameContainer">
                         <div class="call-voice-avatar-node" id="overlayCallingAvatarIcon">N</div>
-                        <h2 id="overlayCallingTargetName" style="font-size: 20px; font-weight: 600; margin: 0; color: var(--text-main);">Active Stream Node</h2>
-                        <div class="call-voice-timer-badge" id="overlayCallStatusTimerClock">Awaiting link authorization...</div>
+                        <h2 id="overlayCallingTargetName" style="font-size: 22px; font-weight: 700; margin: 0; color: var(--text-main);">Peer Node</h2>
+                        <div class="call-voice-timer-badge" id="overlayCallStatusTimerClock">Ringing...</div>
                         
                         <div class="call-equalizer-bars-container" id="call-equalizer-bars-element" style="display:none;">
                             <div class="call-equalizer-bar-unit"></div>
@@ -1576,7 +1126,7 @@
                         <div class="call-remote-video-feed-facade">
                             <video id="remoteWebrtcStreamElement" autoplay playsinline></video>
                             <div style="text-align: center; z-index: 2;" id="remoteVideoPlaceholderBox">
-                                <span style="font-size: 13px; color: var(--text-muted);" id="videoRemoteStreamStatusLabel">Synchronizing Hardware Channels...</span>
+                                <span style="font-size: 13px; color: #ffffff; background: rgba(0,0,0,0.5); padding: 6px 12px; border-radius: 8px;" id="videoRemoteStreamStatusLabel">Waiting for remote video...</span>
                             </div>
                         </div>
                         
@@ -1587,20 +1137,19 @@
                 </div>
 
                 <div class="call-controls-row-footer">
-                    <!-- Dynamic Accept/Answer Key specifically for Incoming WebRTC Request Packets -->
-                    <button class="call-action-circle-round-btn accept-btn-style" id="overlayAcceptIncomingCallAction" onclick="executeIncomingCallAcceptAction()" title="Accept Connection Stream" style="display: none;">
+                    <button class="call-action-circle-round-btn accept-btn-style" id="overlayAcceptIncomingCallAction" onclick="executeIncomingCallAcceptAction()" title="Answer Call" style="display: none;">
                         <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1.01C8.7 6.31 8.5 5.12 8.5 3.9c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.52c0-.55-.45-1-1-1z"/></svg>
                     </button>
-                    <button class="call-action-circle-round-btn mute-btn-style" id="overlayMuteAudioActionToggle" onclick="executeOverlayMuteOperationToggle()" title="Toggle Local Microphone">
+                    <button class="call-action-circle-round-btn mute-btn-style" id="overlayMuteAudioActionToggle" onclick="executeOverlayMuteOperationToggle()" title="Mute Mic">
                         <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/></svg>
                     </button>
-                    <button class="call-action-circle-round-btn cam-btn-style" id="overlayToggleCameraActionToggle" onclick="executeOverlayCameraOperationToggle()" title="Toggle Local Optical Track">
+                    <button class="call-action-circle-round-btn cam-btn-style" id="overlayToggleCameraActionToggle" onclick="executeOverlayCameraOperationToggle()" title="Toggle Camera">
                         <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
                     </button>
-                    <button class="call-action-circle-round-btn screen-btn-style" id="overlayScreenShareActionToggle" onclick="executeOverlayScreenShareToggle()" title="Share Graphics Screen Surface">
+                    <button class="call-action-circle-round-btn screen-btn-style" id="overlayScreenShareActionToggle" onclick="executeOverlayScreenShareToggle()" title="Share Screen">
                         <svg viewBox="0 0 24 24"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.11-.9-2-2-2H4c-1.11 0-2 .89-2 2v10c0 1.1.89 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
                     </button>
-                    <button class="call-action-circle-round-btn hangup-btn-style" onclick="disconnectOverlayActiveCallSession()" title="Hang Up Active Pipeline Context">
+                    <button class="call-action-circle-round-btn hangup-btn-style" onclick="disconnectOverlayActiveCallSession(true)" title="End Call">
                         <svg viewBox="0 0 24 24"><path d="M12 9c-2.45 0-4.76.74-6.7 2L3 8.3c2.56-2.15 5.85-3.3 9.4-3.3 3.55 0 6.84 1.15 9.4 3.3L18.7 11c-1.94-1.26-4.25-2-6.7-2z"/></svg>
                     </button>
                 </div>
@@ -1609,56 +1158,56 @@
             <div class="thread-scroll-view" id="chat-thread-viewport"></div>
 
             <div class="input-dock-bar">
-                <button type="button" class="mic-record-trigger-btn" id="voice-memo-toggle-btn" onclick="toggleVoiceMessageRecording()" title="Record Audio Capsule">
+                <div class="cooldown-progress-track">
+                    <div class="cooldown-progress-fill" id="cooldown-progress-fill-bar"></div>
+                </div>
+
+                <button type="button" class="mic-record-trigger-btn" id="voice-memo-toggle-btn" onclick="toggleVoiceMessageRecording()" title="Record Voice Note">
                     <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/></svg>
                 </button>
 
-                <input type="text" id="text-message-input-node" placeholder="Type a message safely into active router stream..." onkeypress="trapInputKeypress(event)">
+                <input type="text" id="text-message-input-node" placeholder="Message..." onkeypress="trapInputKeypress(event)">
                 
-                <button type="button" class="emoji-trigger-node-btn" onclick="toggleInlineEmojiPickerTray()" title="Insert Special Node Key">
+                <button type="button" class="emoji-trigger-node-btn" onclick="toggleInlineEmojiPickerTray()" title="Icons">
                     <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 10 10 10-4.48 10-10S17.51 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>
                 </button>
                 
                 <div class="emoji-picker-matrix-overlay" id="emoji-picker-matrix-overlay">
-                    <div class="emoji-picker-header">Select Vector Matrix Input</div>
+                    <div class="emoji-picker-header">Select Icon</div>
                     <div class="emoji-grid-scroller" id="emoji-grid-scroller-target"></div>
                 </div>
 
-                <button class="send-btn" id="send-message-dispatch-btn" onclick="executeTextDispatch()">Send Message</button>
-                
-                <div class="cooldown-progress-track">
-                    <div class="cooldown-progress-fill" id="cooldown-progress-fill-bar"></div>
-                </div>
+                <button class="send-btn" id="send-message-dispatch-btn" onclick="executeTextDispatch()" title="Send">
+                    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
             </div>
         </div>
     </div>
 
     <div id="nexus-shop-screen">
         <div class="shop-header-navbar">
-            <a href="#" class="back-nav-link" onclick="closePremiumStorefront()">
-                <svg viewBox="0 0 24 24" style="width:14px; height:14px; fill:currentColor; margin-right:4px;"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-                <span>Go Back</span>
+            <a href="#" class="back-nav-link" onclick="event.preventDefault(); closePremiumStorefront();">
+                <svg viewBox="0 0 24 24" style="width:14px; height:14px; fill:currentColor;"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <span>Back</span>
             </a>
-            <div class="shop-headline-title">Nexus Multi-Asset Storefront</div>
-            
-            <div class="balance-container-pill">
-                <span>Free Beta Balance Active</span>
-            </div>
+            <div class="shop-headline-title">Nexus Store</div>
+            <div class="balance-container-pill"><span>Free Beta</span></div>
         </div>
-
         <div class="shop-showcase-scroller">
             <div class="shop-items-grid" id="shop-items-grid-target"></div>
         </div>
     </div>
 
     <script>
-        // High Quality Audio Oscillation Synthesizer Architecture for Telephony Sound FX
         let audioCtx = null;
         let ringInterval = null;
 
         function initAudioContext() {
             if (!audioCtx) {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
             }
         }
 
@@ -1675,27 +1224,36 @@
                 gainNode.connect(audioCtx.destination);
                 osc.start();
                 osc.stop(audioCtx.currentTime + duration);
-            } catch (e) { 
-                console.log("Audio oscillation bypass handled smoothly."); 
-            }
+            } catch (e) {}
         }
 
-        // Realistic Telephony Ring Loop Generator Function
         function triggerRingingToneLoop(stopCall = false) {
             if (stopCall) {
                 if (ringInterval) clearInterval(ringInterval);
+                ringInterval = null;
                 return;
             }
             initAudioContext();
             if (ringInterval) clearInterval(ringInterval);
             
             const executeDoubleBeep = () => {
-                playSynthFrequency(440, 'sine', 0.4, 0.15);
-                setTimeout(() => playSynthFrequency(480, 'sine', 0.4, 0.15), 50);
+                playSynthFrequency(440, 'sine', 0.35, 0.12);
+                setTimeout(() => playSynthFrequency(480, 'sine', 0.35, 0.12), 60);
             };
             
             executeDoubleBeep();
             ringInterval = setInterval(executeDoubleBeep, 2000);
+        }
+
+        // Persistent Client ID & Profile State
+        const STORAGE_NAME_KEY = 'nexuschat_user_persistent_v7';
+        const STORAGE_AVATAR_KEY = 'nexuschat_avatar_persistent_v7';
+        const STORAGE_CLIENT_ID_KEY = 'nexuschat_client_uuid_v7';
+
+        let clientUniqueId = localStorage.getItem(STORAGE_CLIENT_ID_KEY);
+        if (!clientUniqueId) {
+            clientUniqueId = 'peer_' + Math.random().toString(36).substring(2, 11) + '_' + Date.now();
+            localStorage.setItem(STORAGE_CLIENT_ID_KEY, clientUniqueId);
         }
 
         let currentProfileSessionName = "";
@@ -1708,25 +1266,32 @@
         let voiceRecordedChunks = [];
         let isVoiceRecording = false;
 
-        // REAL ONLINE MESSAGING AGENT LAYERS (MQTT Network Configuration Cluster)
+        // Dynamic MQTT Room Topic (Supports Private Rooms & International Routing)
         let mqttClient = null;
-        const currentNetworkMeshRoomTopic = "nexuschat/matrix/public_lobby_sync_v2";
+        let currentNetworkMeshRoomTopic = "nexuschat/matrix/public_lobby_sync_v3";
 
-        // WebRTC Online Transport State Structs
+        // WebRTC Transport & ICE Candidate Queue (Fixes international connection drops)
         let peerConnection = null;
         let localStream = null;
         let screenStream = null;
+        let pendingIceCandidates = [];
+
+        // Includes public STUN + OpenRelay TURN servers for cross-country NAT traversal (e.g., Sri Lanka)
         const webrtcIceConfiguration = {
             iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
-                { urls: 'stun:stun1.l.google.com:19302' }
+                { urls: 'stun:stun1.l.google.com:19302' },
+                {
+                    urls: 'turn:openrelay.metered.ca:80',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                },
+                {
+                    urls: 'turn:openrelay.metered.ca:443',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                }
             ]
-        };
-
-        let identityLinkingMatrix = {
-            google: { connected: true, name: "Google Node Active" },
-            discord: { connected: false, name: "Gateway Offline" },
-            microsoft: { connected: false, name: "Gateway Offline" }
         };
 
         let activeGroupHubs = [
@@ -1735,7 +1300,11 @@
         ];
 
         let channelDatabase = {
-            'global-lobby': { name: "Public Communication Lobby", history: [] }
+            'global-lobby': { 
+                name: "Global Public Lobby", 
+                topic: "nexuschat/matrix/public_lobby_sync_v3",
+                history: [] 
+            }
         };
 
         let liveStatesContentFeed = [];
@@ -1748,15 +1317,15 @@
             isScreenSharing: false,
             timerInterval: null,
             elapsedSeconds: 0,
-            isConnectedState: false
+            isConnectedState: false,
+            remotePeerName: "Remote Peer"
         };
 
         const shopInventoryMatrix = [
-            { id: 'nexus-elite', name: 'Premium Client Pass', desc: 'Allows complete dynamic layout modifications across global navigation networks.', cost: 'Beta Free', exclusive: true },
-            { id: 'magic-mists', name: 'Hifi System Audio Layout', desc: 'Rewires synth oscillators to alternative acoustic spectrum pathways.', cost: 'Unlocked', exclusive: false }
+            { id: 'nexus-elite', name: 'Premium Client Pass', desc: 'Unlocks full dynamic layout themes across global networks.', cost: 'Beta Free' },
+            { id: 'magic-mists', name: 'HiFi System Audio', desc: 'Enhanced acoustic spectrum pathways for crystal-clear voice.', cost: 'Unlocked' }
         ];
 
-        // Clean Vector SVG Assets to Replace All Graphic Emojis Safely
         const vectorIconBlueprintPack = [
             `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>`,
             `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`,
@@ -1768,37 +1337,22 @@
         window.addEventListener('DOMContentLoaded', () => {
             generateStorefrontCards();
             populateEmojiPickerGrid();
-            evaluateCachedProfileState();
             checkForPrivateInviteAddressParameters();
+            evaluateCachedProfileState();
         });
 
-        function connectRealTimeMqttPipeline() {
-            // Live production-ready public secure TLS websocket signaling line endpoint broker array link
-            mqttClient = mqtt.connect('wss://broker.hivemq.com:8000/mqtt');
-
-            mqttClient.on('connect', () => {
-                console.log("Nexus MQTT Cluster Synchronized Safely.");
-                mqttClient.subscribe(currentNetworkMeshRoomTopic);
-                appendBubbleElement("Network Protocol", "Linked cleanly to online network matrix layers.", "received");
-            });
-
-            mqttClient.on('message', (topic, dataPacket) => {
-                try {
-                    const parsedPayload = JSON.parse(dataPacket.toString());
-                    
-                    if (parsedPayload.senderTokenId !== currentProfileSessionName + "_token") {
-                        if (parsedPayload.dataType === "voice") {
-                            injectVoiceBubbleToChatLog(parsedPayload.sender, parsedPayload.mediaData, "received");
-                        } else if (parsedPayload.dataType === "text") {
-                            appendBubbleElement(parsedPayload.sender, parsedPayload.text, "received");
-                        } else if (parsedPayload.dataType === "webrtc-signal") {
-                            handleIncomingWebRtcSignal(parsedPayload.signal, parsedPayload.sender);
-                        }
-                    }
-                } catch(err) {
-                    console.log("Payload execution skipped.");
-                }
-            });
+        function toggleMobileSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar-panel');
+            const backdrop = document.getElementById('mobile-sidebar-backdrop');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('mobile-open');
+            
+            if (shouldOpen) {
+                sidebar.classList.add('mobile-open');
+                backdrop.classList.add('mobile-open');
+            } else {
+                sidebar.classList.remove('mobile-open');
+                backdrop.classList.remove('mobile-open');
+            }
         }
 
         function checkForPrivateInviteAddressParameters() {
@@ -1806,25 +1360,46 @@
             const matrixCode = urlParams.get('matrix_invite');
             if (matrixCode) {
                 try {
-                    const decName = atob(matrixCode).split('-')[0];
+                    const decoded = atob(matrixCode);
+                    const decName = decoded.split('-')[0] || "Private Peer";
                     const pvtChannelId = 'pvt-node-' + matrixCode;
+                    const privateTopic = `nexuschat/matrix/private_room_${matrixCode}`;
+                    
                     channelDatabase[pvtChannelId] = {
-                        name: `Session Matrix (${decName})`,
-                        history: [{ author: "Protocol Sync", content: `Established line cleanly to peer handle layer [${decName}].`, variant: "received", timeCode: "Now" }]
+                        name: `Private Room (${decName})`,
+                        topic: privateTopic,
+                        history: [{ 
+                            author: "System", 
+                            content: `Joined private room created by ${decName}. Messages & calls here are isolated to this invite link.`, 
+                            variant: "received" 
+                        }]
                     };
                     activeChannelId = pvtChannelId;
-                } catch(e) {
-                    console.log("Routing translation bypassed.");
-                }
+                    currentNetworkMeshRoomTopic = privateTopic;
+                } catch(e) {}
             }
         }
 
         function generatePrivateFriendMatrixCode() {
-            playSynthFrequency(600, 'sine', 0.1, 0.1);
             if (!currentProfileSessionName) return;
-            const generatedB64Token = btoa(currentProfileSessionName + "-" + Math.floor(Math.random() * 100));
-            const absoluteLandingURL = `${window.location.origin}${window.location.pathname}?matrix_invite=${generatedB64Token}`;
-            
+            const roomToken = btoa(currentProfileSessionName + "-" + Math.random().toString(36).substring(2, 8));
+            const pvtChannelId = 'pvt-node-' + roomToken;
+            const privateTopic = `nexuschat/matrix/private_room_${roomToken}`;
+
+            // Switch creator into this exact private room automatically
+            channelDatabase[pvtChannelId] = {
+                name: `Private Room (${currentProfileSessionName})`,
+                topic: privateTopic,
+                history: [{ 
+                    author: "System", 
+                    content: "Private room created! Share the invite link so your friend joins this exact room.", 
+                    variant: "received" 
+                }]
+            };
+            loadTargetChannel(pvtChannelId);
+            toggleMobileSidebar(false);
+
+            const absoluteLandingURL = `${window.location.origin}${window.location.pathname}?matrix_invite=${roomToken}`;
             const textareaDisplay = document.getElementById('nexus-invite-modal-textarea-display');
             if (textareaDisplay) textareaDisplay.value = absoluteLandingURL;
             
@@ -1833,25 +1408,42 @@
 
         function executeManualModalCopyPattern() {
             const targetDisplay = document.getElementById('nexus-invite-modal-textarea-display');
+            const copyBtn = document.getElementById('copy-invite-btn');
             if (targetDisplay) {
                 targetDisplay.select();
                 document.execCommand('copy');
-                alert("Invite link copied cleanly to configuration storage layers.");
+                if (copyBtn) {
+                    copyBtn.innerText = "Copied!";
+                    setTimeout(() => copyBtn.innerText = "Copy Link", 2000);
+                }
             }
         }
 
+        /* ==========================================================================
+           FIXED PERSISTENT PROFILE LOADING (NEVER ASKS TWICE ON RELOAD)
+           ========================================================================== */
         function evaluateCachedProfileState() {
-            let cachedName = localStorage.getItem('nexuschat_user_light_v6');
-            let cachedAvatar = localStorage.getItem('nexuschat_avatar_light_v6');
+            let cachedName = null;
+            let cachedAvatar = "";
+
+            try {
+                cachedName = localStorage.getItem(STORAGE_NAME_KEY);
+                cachedAvatar = localStorage.getItem(STORAGE_AVATAR_KEY) || "";
+            } catch (e) {}
             
-            if (cachedName && cachedName.trim() !== "") {
-                currentProfileSessionName = cachedName;
-                currentProfileAvatarUrl = cachedAvatar || "";
+            if (cachedName && cachedName.trim().length > 0) {
+                currentProfileSessionName = cachedName.trim();
+                currentProfileAvatarUrl = cachedAvatar;
                 executeProfileUIRenderSync();
+                
+                // Instantly enter app without showing login gate
+                document.getElementById('secure-login-gate-overlay').classList.remove('visible');
                 runCinematicProgressBar();
                 connectRealTimeMqttPipeline();
             } else {
+                // Only show login gate if user has never logged in or explicitly logged out
                 document.getElementById('splash-loading-portal').classList.add('hidden');
+                document.getElementById('secure-login-gate-overlay').classList.add('visible');
             }
         }
 
@@ -1860,32 +1452,47 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                document.getElementById('portal-avatar-preview-box').innerHTML = `<img src="${e.target.result}" alt="Preview">`;
-                currentProfileAvatarUrl = e.target.result;
+                // Resize image lightly so it always fits safely inside localStorage
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 150;
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
+                    else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    currentProfileAvatarUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('portal-avatar-preview-box').innerHTML = `<img src="${currentProfileAvatarUrl}" alt="Preview">`;
+                };
+                img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
 
         function executeManualProfileCommit() {
             const inputField = document.getElementById('portal-username-input-node');
-            let inputName = inputField.value.trim().replace(/\s+/g, '');
+            let inputName = inputField.value.trim();
             if (!inputName) return;
 
             currentProfileSessionName = inputName;
-            localStorage.setItem('nexuschat_user_light_v6', currentProfileSessionName);
-            if (currentProfileAvatarUrl) {
-                localStorage.setItem('nexuschat_avatar_light_v6', currentProfileAvatarUrl);
-            }
+            try {
+                localStorage.setItem(STORAGE_NAME_KEY, currentProfileSessionName);
+                if (currentProfileAvatarUrl) {
+                    localStorage.setItem(STORAGE_AVATAR_KEY, currentProfileAvatarUrl);
+                }
+            } catch (e) {}
 
             executeProfileUIRenderSync();
-            document.getElementById('secure-login-gate-overlay').classList.add('hidden');
+            document.getElementById('secure-login-gate-overlay').classList.remove('visible');
             document.getElementById('splash-loading-portal').classList.remove('hidden');
             runCinematicProgressBar();
             connectRealTimeMqttPipeline();
         }
 
         function executeProfileUIRenderSync() {
-            document.getElementById('splash-user-target').innerText = currentProfileSessionName;
+            document.getElementById('splash-user-target').innerText = `Welcome back, ${currentProfileSessionName}`;
             document.getElementById('my-username-node').innerText = currentProfileSessionName;
             const avatarNode = document.getElementById('my-avatar-node');
             if (currentProfileAvatarUrl) {
@@ -1906,21 +1513,76 @@
                     renderSidebarContextPanel();
                     loadTargetChannel(activeChannelId);
                 } else {
-                    progress += 10;
+                    progress += 25;
                     if (fillBar) fillBar.style.width = progress + '%';
                 }
-            }, 30);
+            }, 25);
+        }
+
+        /* ==========================================================================
+           REAL-TIME GLOBAL MQTT SIGNALING PIPELINE
+           ========================================================================== */
+        function connectRealTimeMqttPipeline() {
+            if (mqttClient) {
+                try { mqttClient.end(true); } catch(e) {}
+            }
+
+            mqttClient = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+                clientId: 'nexus_' + clientUniqueId,
+                clean: true,
+                reconnectPeriod: 2000
+            });
+
+            mqttClient.on('connect', () => {
+                const statusEl = document.getElementById('mqtt-status-indicator');
+                if (statusEl) {
+                    statusEl.innerHTML = `<span class="status-dot"></span> Online Global Relay`;
+                    statusEl.style.color = "var(--success-green)";
+                }
+                mqttClient.subscribe(currentNetworkMeshRoomTopic);
+            });
+
+            mqttClient.on('offline', () => {
+                const statusEl = document.getElementById('mqtt-status-indicator');
+                if (statusEl) {
+                    statusEl.innerHTML = `<span class="status-dot" style="background:var(--danger-red)"></span> Reconnecting...`;
+                    statusEl.style.color = "var(--danger-red)";
+                }
+            });
+
+            mqttClient.on('message', (topic, dataPacket) => {
+                if (topic !== currentNetworkMeshRoomTopic) return;
+                try {
+                    const parsedPayload = JSON.parse(dataPacket.toString());
+                    if (parsedPayload.senderClientId === clientUniqueId) return;
+
+                    if (parsedPayload.dataType === "voice") {
+                        injectVoiceBubbleToChatLog(parsedPayload.sender, parsedPayload.mediaData, "received");
+                    } else if (parsedPayload.dataType === "text") {
+                        appendBubbleElement(parsedPayload.sender, parsedPayload.text, "received");
+                    } else if (parsedPayload.dataType === "webrtc-signal") {
+                        handleIncomingWebRtcSignal(parsedPayload.signal, parsedPayload.sender);
+                    }
+                } catch(err) {}
+            });
         }
 
         function switchGlobalRailContext(targetTab) {
-            playSynthFrequency(700, 'sine', 0.05, 0.05);
-            ["chat", "groups", "states", "settings", "integrations"].forEach(t => {
-                document.getElementById(`tab-node-${t}`).classList.remove('active');
+            ["chat", "groups", "states", "settings"].forEach(t => {
+                const el = document.getElementById(`tab-node-${t}`);
+                if (el) el.classList.remove('active');
             });
             activeGlobalRailTab = targetTab;
-            document.getElementById(`tab-node-${targetTab}`).classList.add('active');
+            const activeEl = document.getElementById(`tab-node-${targetTab}`);
+            if (activeEl) activeEl.classList.add('active');
+            
             document.getElementById('states-hub-engagement-view').style.display = (targetTab === 'states') ? 'flex' : 'none';
             renderSidebarContextPanel();
+            
+            // Automatically open drawer on mobile when switching tabs so user sees the content
+            if (window.innerWidth <= 768 && targetTab !== 'chat') {
+                toggleMobileSidebar(true);
+            }
         }
 
         function renderSidebarContextPanel() {
@@ -1935,7 +1597,7 @@
                 primaryBtn.onclick = triggerChannelCreation;
                 for (let id in channelDatabase) {
                     const isActive = (id === activeChannelId) ? 'active' : '';
-                    container.innerHTML += `<div class="chat-list-row ${isActive}" onclick="loadTargetChannel('${id}')"> <div class="row-avatar">#</div> <div class="row-meta"> <div class="row-name">${channelDatabase[id].name}</div> <div class="row-preview">View active session matrix track logs...</div> </div> </div>`;
+                    container.innerHTML += `<div class="chat-list-row ${isActive}" onclick="loadTargetChannel('${id}'); toggleMobileSidebar(false);"> <div class="row-avatar">#</div> <div class="row-meta"> <div class="row-name">${channelDatabase[id].name}</div> <div class="row-preview">Tap to open channel</div> </div> </div>`;
                 }
             } else if (activeGlobalRailTab === 'groups') {
                 primaryBtn.style.display = "block";
@@ -1947,23 +1609,34 @@
                     renderSidebarContextPanel();
                 };
                 activeGroupHubs.forEach(g => {
-                    container.innerHTML += `<div class="chat-list-row"> <div class="row-avatar">G</div> <div class="row-meta"> <div class="row-name">${g.name}</div> <div class="row-preview">Active Team Vector Channel</div> </div> </div>`;
+                    container.innerHTML += `<div class="chat-list-row"> <div class="row-avatar">G</div> <div class="row-meta"> <div class="row-name">${g.name}</div> <div class="row-preview">Active Team Channel</div> </div> </div>`;
                 });
             } else if (activeGlobalRailTab === 'settings') {
-                primaryBtn.style.display = "block";
-                primaryBtn.innerText = "System Integrity Status Keys";
-                primaryBtn.onclick = () => alert("All transport architecture keys nominal.");
-                for (let key in identityLinkingMatrix) {
-                    container.innerHTML += `<div style="padding:14px 20px; border-bottom:1px solid var(--border-subtle)"> <div style="font-weight:600; font-size:13px;">${key.toUpperCase()} Layer</div> <div style="font-size:12px; color:var(--text-muted);">${identityLinkingMatrix[key].name}</div> </div>`;
-                }
-            } else {
                 primaryBtn.style.display = "none";
-                container.innerHTML = `<div style="padding:20px; font-size:12px; color:var(--text-muted); text-align:center;">Extensions framework empty.</div>`;
+                container.innerHTML = `
+                    <div style="padding:16px 18px; border-bottom:1px solid var(--border-subtle)">
+                        <div style="font-weight:700; font-size:13px;">Active Handle</div>
+                        <div style="font-size:13px; color:var(--primary-accent); margin-top:4px;">${currentProfileSessionName}</div>
+                    </div>
+                    <div style="padding:16px 18px; border-bottom:1px solid var(--border-subtle)">
+                        <div style="font-weight:700; font-size:13px;">Signaling Node</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:4px; word-break:break-all;">${currentNetworkMeshRoomTopic}</div>
+                    </div>
+                `;
             }
         }
 
         function loadTargetChannel(channelId) {
+            if (!channelDatabase[channelId]) return;
+            const prevTopic = currentNetworkMeshRoomTopic;
             activeChannelId = channelId;
+            currentNetworkMeshRoomTopic = channelDatabase[channelId].topic || "nexuschat/matrix/public_lobby_sync_v3";
+
+            if (mqttClient && mqttClient.connected && prevTopic !== currentNetworkMeshRoomTopic) {
+                mqttClient.unsubscribe(prevTopic);
+                mqttClient.subscribe(currentNetworkMeshRoomTopic);
+            }
+
             document.getElementById('active-chat-headline-node').innerText = channelDatabase[channelId].name;
             renderSidebarContextPanel();
             repaintMessageLogs();
@@ -1978,7 +1651,7 @@
                 cell.className = 'emoji-grid-item-cell';
                 cell.innerHTML = vectorSvg;
                 cell.onclick = () => {
-                    document.getElementById('text-message-input-node').value += ` [VectorKey-${idx}] `;
+                    document.getElementById('text-message-input-node').value += ` [Icon-${idx + 1}] `;
                     toggleInlineEmojiPickerTray();
                 };
                 scroller.appendChild(cell);
@@ -2001,7 +1674,7 @@
             if (mqttClient && mqttClient.connected) {
                 mqttClient.publish(currentNetworkMeshRoomTopic, JSON.stringify({
                     sender: currentProfileSessionName,
-                    senderTokenId: currentProfileSessionName + "_token",
+                    senderClientId: clientUniqueId,
                     dataType: "text",
                     text: dataString
                 }));
@@ -2015,14 +1688,14 @@
             progressFill.style.transition = 'none';
             progressFill.style.width = '100%';
             setTimeout(() => {
-                progressFill.style.transition = 'width 1000ms linear';
+                progressFill.style.transition = 'width 500ms linear';
                 progressFill.style.width = '0%';
             }, 10);
             
             setTimeout(() => {
                 isCooldownActive = false;
                 document.getElementById('send-message-dispatch-btn').disabled = false;
-            }, 1000);
+            }, 500);
         }
 
         async function toggleVoiceMessageRecording() {
@@ -2035,6 +1708,7 @@
                     voiceMediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) voiceRecordedChunks.push(e.data); };
                     
                     voiceMediaRecorder.onstop = () => {
+                        audioStream.getTracks().forEach(t => t.stop());
                         const voiceBlob = new Blob(voiceRecordedChunks, { type: 'audio/webm' });
                         const voiceReader = new FileReader();
                         voiceReader.readAsDataURL(voiceBlob);
@@ -2044,7 +1718,7 @@
                             if (mqttClient && mqttClient.connected) {
                                 mqttClient.publish(currentNetworkMeshRoomTopic, JSON.stringify({
                                     sender: currentProfileSessionName,
-                                    senderTokenId: currentProfileSessionName + "_token",
+                                    senderClientId: clientUniqueId,
                                     dataType: "voice",
                                     mediaData: rawBase64VoiceString
                                 }));
@@ -2054,9 +1728,8 @@
                     voiceMediaRecorder.start();
                     isVoiceRecording = true;
                     recBtn.classList.add('recording-active');
-                    playSynthFrequency(600, 'sine', 0.1);
                 } catch(err) {
-                    alert("Microphone stream allocation failed.");
+                    alert("Microphone permission denied or unavailable. Ensure site is opened via HTTPS.");
                 }
             } else {
                 if (voiceMediaRecorder) voiceMediaRecorder.stop();
@@ -2067,14 +1740,14 @@
 
         function injectVoiceBubbleToChatLog(author, blobURL, variant) {
             if (!channelDatabase[activeChannelId].history) channelDatabase[activeChannelId].history = [];
-            channelDatabase[activeChannelId].history.push({ author, content: "", variant, timeCode: "Now", voiceURL: blobURL });
+            channelDatabase[activeChannelId].history.push({ author, content: "", variant, voiceURL: blobURL });
             repaintMessageLogs();
         }
 
         function appendBubbleElement(author, content, variant) {
             if (!channelDatabase[activeChannelId].history) channelDatabase[activeChannelId].history = [];
-            channelDatabase[activeChannelId].history.push({ author, content, variant, timeCode: "Now" });
-            if (variant === 'received') playSynthFrequency(800, 'sine', 0.1);
+            channelDatabase[activeChannelId].history.push({ author, content, variant });
+            if (variant === 'received') playSynthFrequency(800, 'sine', 0.08, 0.06);
             repaintMessageLogs();
         }
 
@@ -2093,13 +1766,23 @@
                                 </button>
                                 <div class="voice-waveform-simulation">
                                     <div class="waveform-bar-element" style="height:40%"></div>
-                                    <div class="waveform-bar-element" style="height:80%"></div>
+                                    <div class="waveform-bar-element" style="height:85%"></div>
                                     <div class="waveform-bar-element" style="height:60%"></div>
+                                    <div class="waveform-bar-element" style="height:90%"></div>
                                 </div>
                             </div>
                         </div>`;
                 } else {
-                    viewTarget.innerHTML += `<div class="msg-bubble ${msg.variant}"> <span class="msg-author">${msg.author}</span> <div>${msg.content}</div> </div>`;
+                    const div = document.createElement('div');
+                    div.className = `msg-bubble ${msg.variant}`;
+                    const authorSpan = document.createElement('span');
+                    authorSpan.className = 'msg-author';
+                    authorSpan.textContent = msg.author;
+                    const textDiv = document.createElement('div');
+                    textDiv.textContent = msg.content;
+                    div.appendChild(authorSpan);
+                    div.appendChild(textDiv);
+                    viewTarget.appendChild(div);
                 }
             });
             viewTarget.scrollTop = viewTarget.scrollHeight;
@@ -2116,15 +1799,22 @@
         function trapInputKeypress(e) { if (e.key === 'Enter') executeTextDispatch(); }
 
         function triggerChannelCreation() {
-            const titleInput = prompt("Enter unique channel label:");
+            const titleInput = prompt("Enter channel name:");
             if (!titleInput) return;
+            const cleanSlug = titleInput.toLowerCase().replace(/[^a-z0-9]/g, '_');
             const generatedId = 'ch-node-' + Date.now();
-            channelDatabase[generatedId] = { name: titleInput, history: [] };
+            channelDatabase[generatedId] = { 
+                name: titleInput, 
+                topic: `nexuschat/matrix/channel_${cleanSlug}`,
+                history: [] 
+            };
             loadTargetChannel(generatedId);
+            toggleMobileSidebar(false);
         }
 
         function performProfileHardwareReset() {
-            localStorage.clear();
+            localStorage.removeItem(STORAGE_NAME_KEY);
+            localStorage.removeItem(STORAGE_AVATAR_KEY);
             window.location.reload();
         }
 
@@ -2137,7 +1827,7 @@
             const track = document.getElementById('states-carousel-scroller-track');
             track.innerHTML = '';
             liveStatesContentFeed.forEach(state => {
-                let mediaElementHTML = state.videoType ? `<video src="${state.url}" class="state-media-preview-element" autoplay loop muted></video>` : `<img src="${state.url}" class="state-media-preview-element">`;
+                let mediaElementHTML = state.videoType ? `<video src="${state.url}" class="state-media-preview-element" autoplay loop muted playsinline></video>` : `<img src="${state.url}" class="state-media-preview-element">`;
                 track.innerHTML += `<div class="state-content-card-node"> ${mediaElementHTML} <div class="state-author-tag">${state.author}</div> </div>`;
             });
         }
@@ -2147,7 +1837,7 @@
             if (!container) return;
             container.innerHTML = '';
             shopInventoryMatrix.forEach(item => {
-                container.innerHTML += `<div class="shop-item-card"> <div class="item-graphic-wrapper"><div class="item-graphic-icon-container"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2z"/></svg></div></div> <div class="item-meta-name">${item.name}</div> <div class="item-meta-desc">${item.desc}</div> <div class="item-action-row"> <div class="item-price-tag">${item.cost}</div> <button class="buy-action-trigger" id="btn-claim-${item.id}" onclick="executeItemPurchase('${item.id}')">Activate Asset</button> </div> </div>`;
+                container.innerHTML += `<div class="shop-item-card"> <div class="item-graphic-wrapper"><div class="item-graphic-icon-container"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2z"/></svg></div></div> <div class="item-meta-name">${item.name}</div> <div class="item-meta-desc">${item.desc}</div> <div class="item-action-row"> <div class="item-price-tag">${item.cost}</div> <button class="buy-action-trigger" id="btn-claim-${item.id}" onclick="executeItemPurchase('${item.id}')">Activate</button> </div> </div>`;
             });
         }
 
@@ -2156,14 +1846,18 @@
             if (targetBtn) { targetBtn.innerText = "Active"; targetBtn.classList.add('unlocked'); }
         }
 
-        function openPremiumStorefront() { document.getElementById('nexus-shop-screen').style.display = 'flex'; }
+        function openPremiumStorefront() { document.getElementById('nexus-shop-screen').style.display = 'flex'; toggleMobileSidebar(false); }
         function closePremiumStorefront() { document.getElementById('nexus-shop-screen').style.display = 'none'; }
-        function closePremiumLimitOverlayReset() { document.getElementById('nexus-premium-upgrade-overlay').style.display = 'none'; }
 
         /* ==========================================================================
-           UPGRADED LINEAR WEBRTC TELEPHONY STATE MACHINES WITH RINGING PHASES
+           FIXED INTERNATIONAL WEBRTC CALLING HANDSHAKE (NO 4-SEC BUG + TURN RELAY)
            ========================================================================== */
         async function launchAdvancedOverlayCallingView(videoMode) {
+            if (!mqttClient || !mqttClient.connected) {
+                alert("Still connecting to global signaling server. Please wait 2 seconds and try again.");
+                return;
+            }
+
             overlayCallSessionState.active = true;
             overlayCallSessionState.isVideo = videoMode;
             overlayCallSessionState.isMuted = false;
@@ -2172,9 +1866,13 @@
             overlayCallSessionState.isConnectedState = false;
             overlayCallSessionState.elapsedSeconds = 0;
 
+            document.getElementById('callMediaCategoryHeaderLabel').innerText = videoMode ? "Video Call" : "Voice Call";
+            document.getElementById('overlayCallingTargetName').innerText = channelDatabase[activeChannelId]?.name || "Peer";
+            document.getElementById('overlayCallingAvatarIcon').innerText = "#";
+
             document.getElementById('overlayMuteAudioActionToggle').style.display = 'inline-flex';
-            document.getElementById('overlayToggleCameraActionToggle').style.display = 'inline-flex';
-            document.getElementById('overlayScreenShareActionToggle').style.display = 'inline-flex';
+            document.getElementById('overlayToggleCameraActionToggle').style.display = videoMode ? 'inline-flex' : 'none';
+            document.getElementById('overlayScreenShareActionToggle').style.display = videoMode ? 'inline-flex' : 'none';
             document.getElementById('overlayAcceptIncomingCallAction').style.display = 'none';
 
             document.getElementById('overlayVoiceFrameContainer').style.display = 'flex';
@@ -2182,140 +1880,187 @@
             document.getElementById('call-equalizer-bars-element').style.display = 'none';
             document.getElementById('premiumCallOverlayStage').style.display = 'flex';
             
-            // Initiating Ringing Phase Sequence Layout
-            document.getElementById('overlayCallStatusTimerClock').innerText = "Ringing target peer matrix node...";
+            document.getElementById('overlayCallStatusTimerClock').innerText = "Ringing peer...";
             triggerRingingToneLoop(false);
 
-            // Broadcast Outbound WebRTC Call Request Signal package via MQTT Grid Architecture
+            // Send outbound ring signal (Waits properly until remote peer clicks Answer!)
             dispatchWebRtcSignalingMessage({ type: "outbound-dial-request", isVideo: videoMode });
-
-            // Safety Fallback Autoconnect to showcase channel after 4 seconds if single client testing
-            setTimeout(() => {
-                if(overlayCallSessionState.active && !overlayCallSessionState.isConnectedState) {
-                    establishActiveTelephonyDataStream();
-                }
-            }, 4000);
         }
 
-        function setupWebRtcPeerConnection() {
+        async function setupWebRtcPeerConnection(isInitiator) {
+            if (peerConnection) {
+                try { peerConnection.close(); } catch(e) {}
+            }
+            pendingIceCandidates = [];
             peerConnection = new RTCPeerConnection(webrtcIceConfiguration);
-            if (localStream) {
+
+            // Capture local mic/camera
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true },
+                    video: overlayCallSessionState.isVideo ? { facingMode: "user" } : false
+                });
                 localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+                if (overlayCallSessionState.isVideo) {
+                    const localVideo = document.getElementById('localWebrtcStreamElement');
+                    if (localVideo) localVideo.srcObject = localStream;
+                }
+            } catch (err) {
+                alert("Could not access microphone/camera. Please allow permissions and ensure you are on HTTPS.");
             }
 
+            // Handle incoming remote audio/video tracks
             peerConnection.ontrack = (event) => {
-                const remoteVideo = document.getElementById('remoteWebrtcStreamElement');
-                if (remoteVideo && event.streams[0]) remoteVideo.srcObject = event.streams[0];
+                const remoteStream = event.streams[0];
+                if (!remoteStream) return;
+
+                if (overlayCallSessionState.isVideo) {
+                    const remoteVideo = document.getElementById('remoteWebrtcStreamElement');
+                    const placeholder = document.getElementById('remoteVideoPlaceholderBox');
+                    if (remoteVideo) remoteVideo.srcObject = remoteStream;
+                    if (placeholder) placeholder.style.display = 'none';
+                } else {
+                    const remoteAudio = document.getElementById('remoteWebrtcAudioElement');
+                    if (remoteAudio) remoteAudio.srcObject = remoteStream;
+                }
             };
 
             peerConnection.onicecandidate = (event) => {
-                if (event.candidate) dispatchWebRtcSignalingMessage({ candidate: event.candidate });
+                if (event.candidate) {
+                    dispatchWebRtcSignalingMessage({ candidate: event.candidate });
+                }
             };
+
+            peerConnection.onconnectionstatechange = () => {
+                if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'failed') {
+                    disconnectOverlayActiveCallSession(false);
+                }
+            };
+
+            if (isInitiator) {
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+                dispatchWebRtcSignalingMessage({ sdp: peerConnection.localDescription });
+            }
         }
 
         function dispatchWebRtcSignalingMessage(signalData) {
             if (!mqttClient || !mqttClient.connected) return;
             mqttClient.publish(currentNetworkMeshRoomTopic, JSON.stringify({
                 sender: currentProfileSessionName,
-                senderTokenId: currentProfileSessionName + "_token",
+                senderClientId: clientUniqueId,
                 dataType: "webrtc-signal",
                 signal: signalData
             }));
         }
 
-        function handleIncomingWebRtcSignal(incomingSignal, remoteSender) {
-            // Incoming Call Hooking Sequence
+        async function handleIncomingWebRtcSignal(incomingSignal, remoteSender) {
             if (incomingSignal.type === "outbound-dial-request") {
-                if (overlayCallSessionState.active) return; // Busy line logic
+                if (overlayCallSessionState.active) return;
                 
                 triggerRingingToneLoop(false);
+                overlayCallSessionState.active = true;
+                overlayCallSessionState.isVideo = incomingSignal.isVideo;
+                overlayCallSessionState.remotePeerName = remoteSender;
+
+                document.getElementById('callMediaCategoryHeaderLabel').innerText = incomingSignal.isVideo ? "Incoming Video Call" : "Incoming Voice Call";
                 document.getElementById('overlayCallingTargetName').innerText = remoteSender;
-                document.getElementById('overlayCallStatusTimerClock').innerText = "Incoming pipeline connection request...";
+                document.getElementById('overlayCallingAvatarIcon').innerText = remoteSender.charAt(0).toUpperCase();
+                document.getElementById('overlayCallStatusTimerClock').innerText = "Incoming Call...";
                 
+                document.getElementById('overlayVoiceFrameContainer').style.display = 'flex';
+                document.getElementById('overlayVideoFrameContainer').style.display = 'none';
+                document.getElementById('call-equalizer-bars-element').style.display = 'none';
+
                 document.getElementById('overlayMuteAudioActionToggle').style.display = 'none';
                 document.getElementById('overlayToggleCameraActionToggle').style.display = 'none';
                 document.getElementById('overlayScreenShareActionToggle').style.display = 'none';
                 document.getElementById('overlayAcceptIncomingCallAction').style.display = 'inline-flex';
                 
                 document.getElementById('premiumCallOverlayStage').style.display = 'flex';
-                overlayCallSessionState.isVideo = incomingSignal.isVideo;
-                overlayCallSessionState.active = true;
                 return;
             }
 
             if (incomingSignal.type === "remote-peer-accepted") {
-                establishActiveTelephonyDataStream();
+                // Caller receives acceptance -> now start WebRTC & send Offer!
+                triggerRingingToneLoop(true);
+                overlayCallSessionState.isConnectedState = true;
+                overlayCallSessionState.remotePeerName = remoteSender;
+                document.getElementById('overlayCallingTargetName').innerText = remoteSender;
+                document.getElementById('overlayCallingAvatarIcon').innerText = remoteSender.charAt(0).toUpperCase();
+
+                activateCallMediaUI();
+                await setupWebRtcPeerConnection(true);
+                startOverlayChronometerTimer();
                 return;
             }
 
-            if (!peerConnection) return;
+            if (incomingSignal.type === "call-hangup") {
+                disconnectOverlayActiveCallSession(false);
+                return;
+            }
 
             if (incomingSignal.sdp) {
-                peerConnection.setRemoteDescription(new RTCSessionDescription(incomingSignal.sdp))
-                    .then(() => {
-                        if (peerConnection.remoteDescription.type === 'offer') {
-                            peerConnection.createAnswer()
-                                .then(answer => peerConnection.setLocalDescription(answer))
-                                .then(() => dispatchWebRtcSignalingMessage({ sdp: peerConnection.localDescription }));
-                        }
-                    });
-            } else if (incomingSignal.candidate) {
-                peerConnection.addIceCandidate(new RTCIceCandidate(incomingSignal.candidate)).catch(e => {});
-            }
-        }
-
-        function executeIncomingCallAcceptAction() {
-            triggerRingingToneLoop(true);
-            dispatchWebRtcSignalingMessage({ type: "remote-peer-accepted" });
-            establishActiveTelephonyDataStream();
-        }
-
-        async function establishActiveTelephonyDataStream() {
-            triggerRingingToneLoop(true);
-            overlayCallSessionState.isConnectedState = true;
-            
-            document.getElementById('overlayMuteAudioActionToggle').style.display = 'inline-flex';
-            document.getElementById('overlayToggleCameraActionToggle').style.display = 'inline-flex';
-            document.getElementById('overlayScreenShareActionToggle').style.display = 'inline-flex';
-            document.getElementById('overlayAcceptIncomingCallAction').style.display = 'none';
-
-            try {
-                localStream = await navigator.mediaDevices.getUserMedia({
-                    audio: true,
-                    video: overlayCallSessionState.isVideo
-                });
-
-                if (overlayCallSessionState.isVideo) {
-                    document.getElementById('overlayVoiceFrameContainer').style.display = 'none';
-                    document.getElementById('overlayVideoFrameContainer').style.display = 'flex';
-                    const localVideo = document.getElementById('localWebrtcStreamElement');
-                    if (localVideo) localVideo.srcObject = localStream;
-                } else {
-                    document.getElementById('call-equalizer-bars-element').style.display = 'flex';
+                if (!peerConnection) {
+                    await setupWebRtcPeerConnection(false);
+                }
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(incomingSignal.sdp));
+                
+                // Flush queued ICE candidates
+                while (pendingIceCandidates.length > 0) {
+                    const cand = pendingIceCandidates.shift();
+                    await peerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
                 }
 
-                setupWebRtcPeerConnection();
-                
-                peerConnection.createOffer()
-                    .then(offer => peerConnection.setLocalDescription(offer))
-                    .then(() => dispatchWebRtcSignalingMessage({ sdp: peerConnection.localDescription }));
-
-            } catch (err) {
-                console.log("Hardware media constraints bypassed safely.");
+                if (peerConnection.remoteDescription.type === 'offer') {
+                    const answer = await peerConnection.createAnswer();
+                    await peerConnection.setLocalDescription(answer);
+                    dispatchWebRtcSignalingMessage({ sdp: peerConnection.localDescription });
+                }
+            } else if (incomingSignal.candidate) {
+                if (peerConnection && peerConnection.remoteDescription) {
+                    await peerConnection.addIceCandidate(new RTCIceCandidate(incomingSignal.candidate)).catch(() => {});
+                } else {
+                    pendingIceCandidates.push(incomingSignal.candidate);
+                }
             }
+        }
 
+        async function executeIncomingCallAcceptAction() {
+            triggerRingingToneLoop(true);
+            overlayCallSessionState.isConnectedState = true;
+
+            activateCallMediaUI();
+            await setupWebRtcPeerConnection(false);
+            dispatchWebRtcSignalingMessage({ type: "remote-peer-accepted" });
             startOverlayChronometerTimer();
+        }
+
+        function activateCallMediaUI() {
+            document.getElementById('overlayMuteAudioActionToggle').style.display = 'inline-flex';
+            document.getElementById('overlayToggleCameraActionToggle').style.display = overlayCallSessionState.isVideo ? 'inline-flex' : 'none';
+            document.getElementById('overlayScreenShareActionToggle').style.display = overlayCallSessionState.isVideo ? 'inline-flex' : 'none';
+            document.getElementById('overlayAcceptIncomingCallAction').style.display = 'none';
+
+            if (overlayCallSessionState.isVideo) {
+                document.getElementById('overlayVoiceFrameContainer').style.display = 'none';
+                document.getElementById('overlayVideoFrameContainer').style.display = 'flex';
+            } else {
+                document.getElementById('call-equalizer-bars-element').style.display = 'flex';
+            }
         }
 
         function startOverlayChronometerTimer() {
             if(overlayCallSessionState.timerInterval) clearInterval(overlayCallSessionState.timerInterval);
-            document.getElementById('overlayCallStatusTimerClock').innerText = "00:00 Secure Stream Linked";
+            overlayCallSessionState.elapsedSeconds = 0;
+            document.getElementById('overlayCallStatusTimerClock').innerText = "00:00 Connected";
 
             overlayCallSessionState.timerInterval = setInterval(() => {
                 overlayCallSessionState.elapsedSeconds++;
                 let mins = String(Math.floor(overlayCallSessionState.elapsedSeconds / 60)).padStart(2, '0');
                 let secs = String(overlayCallSessionState.elapsedSeconds % 60).padStart(2, '0');
-                document.getElementById('overlayCallStatusTimerClock').innerText = `${mins}:${secs} Active`;
+                document.getElementById('overlayCallStatusTimerClock').innerText = `${mins}:${secs}`;
             }, 1000);
         }
 
@@ -2340,17 +2085,33 @@
             if (!overlayCallSessionState.isScreenSharing) {
                 try {
                     screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                    const videoTrack = screenStream.getVideoTracks()[0];
+                    if (peerConnection) {
+                        const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                        if (sender) sender.replaceTrack(videoTrack);
+                    }
+                    document.getElementById('localWebrtcStreamElement').srcObject = screenStream;
                     overlayCallSessionState.isScreenSharing = true;
                     screenBtn.classList.add('active-triggered');
                 } catch (err) {}
             } else {
                 if (screenStream) screenStream.getTracks().forEach(t => t.stop());
+                if (localStream && peerConnection) {
+                    const camTrack = localStream.getVideoTracks()[0];
+                    const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                    if (sender && camTrack) sender.replaceTrack(camTrack);
+                    document.getElementById('localWebrtcStreamElement').srcObject = localStream;
+                }
                 overlayCallSessionState.isScreenSharing = false;
                 screenBtn.classList.remove('active-triggered');
             }
         }
 
-        function disconnectOverlayActiveCallSession() {
+        function disconnectOverlayActiveCallSession(notifyRemote = true) {
+            if (notifyRemote && overlayCallSessionState.active) {
+                dispatchWebRtcSignalingMessage({ type: "call-hangup" });
+            }
+
             triggerRingingToneLoop(true);
             if(overlayCallSessionState.timerInterval) clearInterval(overlayCallSessionState.timerInterval);
             overlayCallSessionState.active = false;
@@ -2359,9 +2120,14 @@
             if (localStream) localStream.getTracks().forEach(track => track.stop());
             if (screenStream) screenStream.getTracks().forEach(track => track.stop());
             if (peerConnection) peerConnection.close();
+            peerConnection = null;
+            localStream = null;
+
+            const placeholder = document.getElementById('remoteVideoPlaceholderBox');
+            if (placeholder) placeholder.style.display = 'block';
 
             document.getElementById('premiumCallOverlayStage').style.display = 'none';
-            playSynthFrequency(300, 'sine', 0.2);
+            playSynthFrequency(300, 'sine', 0.15, 0.08);
         }
     </script>
 </body>
