@@ -293,10 +293,10 @@
       box-shadow: 0 0 22px rgba(255, 255, 255, 0.75);
     }
 
+    .pin-car { background: linear-gradient(135deg, #10b981, #059669); }
     .pin-paint { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
     .pin-spoiler { background: linear-gradient(135deg, #ec4899, #db2777); }
     .pin-rims { background: linear-gradient(135deg, #f59e0b, #d97706); }
-    .pin-import { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
 
     @keyframes pulsePin {
       0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); }
@@ -309,7 +309,7 @@
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(95vw, 740px);
+      width: min(95vw, 760px);
       background: rgba(12, 18, 32, 0.88);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -449,10 +449,10 @@
       top: 76px;
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid #38bdf8;
       color: #f8fafc;
-      padding: 10px 18px;
+      padding: 11px 20px;
       border-radius: 12px;
       font-size: 12px;
       font-weight: 600;
@@ -460,7 +460,9 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      max-width: 90vw;
+      text-align: center;
     }
 
     #status-toast.show {
@@ -693,7 +695,7 @@
 <body>
   <div id="game-container"></div>
   <div id="status-toast"></div>
-  <input type="file" id="glb-file-input" accept=".glb,.gltf" style="display:none" />
+  <input type="file" id="model-file-input" accept=".glb,.obj" style="display:none" />
 
   <!-- Top Navigation -->
   <div class="top-bar">
@@ -782,7 +784,14 @@
 
   <!-- 3D Floating Hotspot Pins -->
   <div id="hotspot-layer" class="hotspot-layer">
-    <button class="hotspot-pin pin-paint selected" data-tab="paint" title="Body Paint">
+    <button class="hotspot-pin pin-car selected" data-tab="cars" title="Switch Car Body">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+        <path d="M5 17h14v-5l-2.5-5h-9L5 12v5z"/>
+        <circle cx="7.5" cy="17" r="2"/>
+        <circle cx="16.5" cy="17" r="2"/>
+      </svg>
+    </button>
+    <button class="hotspot-pin pin-paint" data-tab="paint" title="Body Paint">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
         <path d="M19 3H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
         <path d="M12 11v8a2 2 0 0 0 4 0v-3"/>
@@ -799,27 +808,20 @@
         <circle cx="12" cy="12" r="3"/>
       </svg>
     </button>
-    <button class="hotspot-pin pin-import" data-tab="import" title="Load Custom .GLB Car">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="17 8 12 3 7 8"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
-    </button>
   </div>
 
   <!-- Garage Customization Dock -->
   <div id="tuning-ui">
     <div class="tuning-header">
-      <span id="tuning-title" class="tuning-category-title">Body Clearcoat Paint</span>
-      <span class="tuning-hint">Drag to orbit • Upload .GLB 3D cars in Custom 3D tab</span>
+      <span id="tuning-title" class="tuning-category-title">Select Car Body or Upload .OBJ / .GLB</span>
+      <span class="tuning-hint">Drag to orbit • Switch cars or upload real .OBJ/.GLB mesh</span>
     </div>
     <div class="tuning-tabs">
-      <button class="tab-btn active" data-tab="paint">Paint</button>
+      <button class="tab-btn active" data-tab="cars">Cars &amp; Import</button>
+      <button class="tab-btn" data-tab="paint">Paint</button>
       <button class="tab-btn" data-tab="spoiler">Rear Wing</button>
       <button class="tab-btn" data-tab="rims">Rims</button>
       <button class="tab-btn" data-tab="stance">Stance &amp; Neon</button>
-      <button class="tab-btn" data-tab="import">Custom 3D Model (.GLB)</button>
     </div>
     <div id="tuning-options" class="options-row"></div>
   </div>
@@ -868,14 +870,13 @@
         return;
       }
 
-      // Toast helper
       const toastEl = document.getElementById('status-toast');
       let toastTimer = null;
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4000);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 5200);
       }
 
       // ==========================================
@@ -895,7 +896,6 @@
       renderer.outputEncoding = THREE.sRGBEncoding;
       container.appendChild(renderer.domElement);
 
-      // High-contrast HDR-style reflection map for glossy car paint & glass
       function createReflectionEnv(topCol, midCol, horizonCol, botCol) {
         const c = document.createElement('canvas');
         c.width = 512;
@@ -1146,7 +1146,7 @@
       }
 
       // ==========================================
-      // 3. SLEEK AERODYNAMIC SUPERCAR + CUSTOM .GLB PARSER
+      // 3. 3 BUILT-IN 3D CARS + .OBJ / .GLB IMPORTER
       // ==========================================
       const carRoot = new THREE.Group();
       scene.add(carRoot);
@@ -1154,19 +1154,27 @@
       const chassisGroup = new THREE.Group();
       carRoot.add(chassisGroup);
 
-      const defaultCarGroup = new THREE.Group();
-      chassisGroup.add(defaultCarGroup);
+      // Containers for built-in car bodies & custom imported model
+      const builtInBodies = {
+        supercar: new THREE.Group(),
+        jdm: new THREE.Group(),
+        muscle: new THREE.Group()
+      };
+      Object.values(builtInBodies).forEach(g => chassisGroup.add(g));
+
+      const sharedPartsGroup = new THREE.Group();
+      chassisGroup.add(sharedPartsGroup);
 
       const customCarContainer = new THREE.Group();
       customCarContainer.visible = false;
       chassisGroup.add(customCarContainer);
 
-      let usingCustomModel = false;
+      let activeCarPreset = 'supercar'; // 'supercar' | 'jdm' | 'muscle' | 'custom'
       let customModelScale = 1.0;
       let customModelYOffset = 0.0;
       let customWheelNodes = [];
 
-      // Real Headlight Spotlights attached to the car
+      // Real Headlight Spotlights
       const leftHeadlight = new THREE.SpotLight(0xe0f2fe, 3.2, 48, Math.PI / 5.5, 0.45, 1.2);
       leftHeadlight.position.set(-0.68, 0.65, 2.0);
       leftHeadlight.target.position.set(-0.8, 0.1, 16);
@@ -1257,69 +1265,119 @@
       }
       carRoot.add(createContactShadow());
 
-      // Underglow Neon
       const underglowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 });
       const underglowPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 4.55), underglowMat);
       underglowPlane.rotation.x = -Math.PI / 2;
       underglowPlane.position.y = 0.04;
       carRoot.add(underglowPlane);
 
-      // Smooth Extruded Aerodynamic Body
-      const sideProfile = new THREE.Shape();
-      sideProfile.moveTo(-2.18, 0.26);
-      sideProfile.lineTo(2.22, 0.24);
-      sideProfile.quadraticCurveTo(2.26, 0.48, 1.95, 0.56);
-      sideProfile.quadraticCurveTo(1.30, 0.72, 0.72, 0.78);
-      sideProfile.quadraticCurveTo(0.25, 1.15, -0.25, 1.16);
-      sideProfile.quadraticCurveTo(-1.15, 0.98, -2.08, 0.78);
-      sideProfile.lineTo(-2.18, 0.45);
-      sideProfile.closePath();
+      // Helper to build extruded car silhouettes
+      function createExtrudedCarShell(profilePoints, width, mat) {
+        const shape = new THREE.Shape();
+        shape.moveTo(profilePoints[0][0], profilePoints[0][1]);
+        for (let i = 1; i < profilePoints.length; i++) {
+          const pt = profilePoints[i];
+          if (pt.length === 4) {
+            shape.quadraticCurveTo(pt[0], pt[1], pt[2], pt[3]);
+          } else {
+            shape.lineTo(pt[0], pt[1]);
+          }
+        }
+        shape.closePath();
 
-      const bodyExtrude = new THREE.ExtrudeGeometry(sideProfile, {
-        depth: 1.72,
-        bevelEnabled: true,
-        bevelThickness: 0.14,
-        bevelSize: 0.09,
-        bevelSegments: 5,
-        curveSegments: 24
-      });
-      bodyExtrude.rotateY(Math.PI / 2);
-      bodyExtrude.translate(-0.86, 0, 0);
-      bodyExtrude.computeVertexNormals();
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: width,
+          bevelEnabled: true,
+          bevelThickness: 0.13,
+          bevelSize: 0.08,
+          bevelSegments: 5,
+          curveSegments: 24
+        });
+        geo.rotateY(Math.PI / 2);
+        geo.translate(-width / 2, 0, 0);
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        return mesh;
+      }
 
-      const sculptedBody = new THREE.Mesh(bodyExtrude, bodyPaintMat);
-      sculptedBody.castShadow = true;
-      sculptedBody.receiveShadow = true;
-      defaultCarGroup.add(sculptedBody);
+      // --- CAR 1: APEX GT SUPERCAR ---
+      builtInBodies.supercar.add(createExtrudedCarShell([
+        [-2.18, 0.26],
+        [2.22, 0.24],
+        [2.26, 0.48, 1.95, 0.56],
+        [1.30, 0.72, 0.72, 0.78],
+        [0.25, 1.15, -0.25, 1.16],
+        [-1.15, 0.98, -2.08, 0.78],
+        [-2.18, 0.45]
+      ], 1.72, bodyPaintMat));
 
-      // Tinted Wrap-Around Canopy Glass
-      const canopyShape = new THREE.Shape();
-      canopyShape.moveTo(0.68, 0.78);
-      canopyShape.quadraticCurveTo(0.24, 1.14, -0.24, 1.15);
-      canopyShape.quadraticCurveTo(-0.98, 1.00, -1.55, 0.84);
-      canopyShape.lineTo(-0.85, 0.78);
-      canopyShape.closePath();
+      builtInBodies.supercar.add(createExtrudedCarShell([
+        [0.68, 0.78],
+        [0.24, 1.14, -0.24, 1.15],
+        [-0.98, 1.00, -1.55, 0.84],
+        [-0.85, 0.78]
+      ], 1.38, glassMat));
 
-      const canopyGeo = new THREE.ExtrudeGeometry(canopyShape, {
-        depth: 1.38,
-        bevelEnabled: true,
-        bevelThickness: 0.08,
-        bevelSize: 0.05,
-        bevelSegments: 4
-      });
-      canopyGeo.rotateY(Math.PI / 2);
-      canopyGeo.translate(-0.69, 0.01, 0);
-      defaultCarGroup.add(new THREE.Mesh(canopyGeo, glassMat));
-
-      // Dual Hood Vents
       [-0.36, 0.36].forEach(vx => {
         const vent = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.44), carbonMat);
         vent.position.set(vx, 0.73, 1.32);
         vent.rotation.x = 0.16;
-        defaultCarGroup.add(vent);
+        builtInBodies.supercar.add(vent);
       });
 
-      // Muscular Flared Fender Arches
+      // --- CAR 2: JDM DRIFT COUPE (S15 / RX-7 inspired) ---
+      builtInBodies.jdm.add(createExtrudedCarShell([
+        [-2.22, 0.25],
+        [2.24, 0.24],
+        [2.24, 0.54, 1.98, 0.62],
+        [1.20, 0.74, 0.65, 0.78],
+        [0.32, 1.19, -0.35, 1.19],
+        [-1.05, 0.86, -1.55, 0.84],
+        [-2.18, 0.80],
+        [-2.22, 0.42]
+      ], 1.68, bodyPaintMat));
+
+      builtInBodies.jdm.add(createExtrudedCarShell([
+        [0.62, 0.78],
+        [0.30, 1.18, -0.34, 1.18],
+        [-0.95, 0.85, -1.35, 0.82],
+        [-0.75, 0.78]
+      ], 1.36, glassMat));
+
+      // Intercooler grille in front bumper
+      const intercooler = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 0.15), rimMat);
+      intercooler.position.set(0, 0.35, 2.24);
+      builtInBodies.jdm.add(intercooler);
+
+      // --- CAR 3: V8 MUSCLE INTERCEPTOR ---
+      builtInBodies.muscle.add(createExtrudedCarShell([
+        [-2.26, 0.28],
+        [2.28, 0.28],
+        [2.26, 0.72],
+        [0.68, 0.82],
+        [0.35, 1.24],
+        [-0.45, 1.24],
+        [-1.25, 0.88],
+        [-2.24, 0.84],
+        [-2.26, 0.45]
+      ], 1.78, bodyPaintMat));
+
+      builtInBodies.muscle.add(createExtrudedCarShell([
+        [0.64, 0.82],
+        [0.33, 1.22],
+        [-0.43, 1.22],
+        [-1.12, 0.86],
+        [-0.75, 0.82]
+      ], 1.44, glassMat));
+
+      // Supercharger Hood Scoop
+      const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.85), carbonMat);
+      scoop.position.set(0, 0.86, 1.38);
+      builtInBodies.muscle.add(scoop);
+
+      // --- Shared Aero Trim, Lights, Spoilers & Wheels ---
       function createFenderFlare(x, z) {
         const flareGeo = new THREE.TorusGeometry(0.49, 0.11, 12, 28, Math.PI);
         flareGeo.rotateY(Math.PI / 2);
@@ -1328,36 +1386,35 @@
         flare.castShadow = true;
         return flare;
       }
-      defaultCarGroup.add(createFenderFlare(-0.93, 1.38));
-      defaultCarGroup.add(createFenderFlare(0.93, 1.38));
-      defaultCarGroup.add(createFenderFlare(-0.95, -1.38));
-      defaultCarGroup.add(createFenderFlare(0.95, -1.38));
+      sharedPartsGroup.add(createFenderFlare(-0.93, 1.38));
+      sharedPartsGroup.add(createFenderFlare(0.93, 1.38));
+      sharedPartsGroup.add(createFenderFlare(-0.95, -1.38));
+      sharedPartsGroup.add(createFenderFlare(0.95, -1.38));
 
-      // Carbon Splitter, Side Skirts & Rear Diffuser
       const frontSplitter = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.06, 0.48), carbonMat);
       frontSplitter.position.set(0, 0.23, 2.12);
-      defaultCarGroup.add(frontSplitter);
+      sharedPartsGroup.add(frontSplitter);
 
       [-0.99, 0.99].forEach(sx => {
         const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 2.05), carbonMat);
         skirt.position.set(sx, 0.23, 0);
-        defaultCarGroup.add(skirt);
+        sharedPartsGroup.add(skirt);
 
         const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.15), bodyPaintMat);
         mirror.position.set(sx, 0.84, 0.42);
-        defaultCarGroup.add(mirror);
+        sharedPartsGroup.add(mirror);
       });
 
       const rearDiffuser = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.22, 0.34), carbonMat);
       rearDiffuser.position.set(0, 0.31, -2.08);
-      defaultCarGroup.add(rearDiffuser);
+      sharedPartsGroup.add(rearDiffuser);
 
       const pipeGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.22, 14);
       pipeGeo.rotateX(Math.PI / 2);
       [-0.56, -0.39, 0.39, 0.56].forEach(px => {
         const pipe = new THREE.Mesh(pipeGeo, rimMat);
         pipe.position.set(px, 0.29, -2.20);
-        defaultCarGroup.add(pipe);
+        sharedPartsGroup.add(pipe);
       });
 
       [-0.66, 0.66].forEach(hx => {
@@ -1365,12 +1422,12 @@
         drl.position.set(hx, 0.55, 2.04);
         drl.rotation.y = hx > 0 ? 0.26 : -0.26;
         drl.rotation.z = hx > 0 ? -0.12 : 0.12;
-        defaultCarGroup.add(drl);
+        sharedPartsGroup.add(drl);
       });
 
       const tailBlade = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.07, 0.12), taillightMat);
       tailBlade.position.set(0, 0.68, -2.14);
-      defaultCarGroup.add(tailBlade);
+      sharedPartsGroup.add(tailBlade);
 
       // Customizable Rear Spoilers
       const spoilerVariants = {
@@ -1411,7 +1468,7 @@
       bigBlade.rotation.x = 0.12;
       spoilerVariants.swan_neck.add(bigBlade);
 
-      Object.values(spoilerVariants).forEach(g => defaultCarGroup.add(g));
+      Object.values(spoilerVariants).forEach(g => sharedPartsGroup.add(g));
       function setSpoiler(type) {
         Object.keys(spoilerVariants).forEach(k => {
           spoilerVariants[k].visible = (k === type);
@@ -1476,7 +1533,7 @@
       wheelSpecs.forEach(spec => {
         const steerGroup = new THREE.Group();
         steerGroup.position.set(spec.x, 0.41, spec.z);
-        defaultCarGroup.add(steerGroup);
+        sharedPartsGroup.add(steerGroup);
 
         const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.12), caliperMat);
         caliper.position.set(spec.isLeft ? -0.06 : 0.06, 0.12, -0.14);
@@ -1500,8 +1557,19 @@
         });
       }
 
+      function selectCarPreset(presetId) {
+        activeCarPreset = presetId;
+        const isCustom = presetId === 'custom';
+        customCarContainer.visible = isCustom;
+        sharedPartsGroup.visible = !isCustom;
+        Object.keys(builtInBodies).forEach(k => {
+          builtInBodies[k].visible = (!isCustom && k === presetId);
+        });
+      }
+      selectCarPreset('supercar');
+
       // ==========================================
-      // 3B. SELF-CONTAINED BINARY .GLB / .GLTF PARSER
+      // 3B. SELF-CONTAINED .OBJ & .GLB 3D FILE PARSERS
       // ==========================================
       let loadedCustomScene = null;
 
@@ -1511,11 +1579,90 @@
         loadedCustomScene.position.y = customModelYOffset;
       }
 
+      // Parse Wavefront .OBJ text files (standard format included in CGTrader downloads!)
+      function parseOBJText(objText) {
+        const positions = [];
+        const normals = [];
+        const uvs = [];
+
+        const outPos = [];
+        const outNorm = [];
+        const outUv = [];
+
+        const lines = objText.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line || line.startsWith('#')) continue;
+          const parts = line.split(/\s+/);
+          const type = parts[0];
+
+          if (type === 'v') {
+            positions.push([parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3])]);
+          } else if (type === 'vn') {
+            normals.push([parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3])]);
+          } else if (type === 'vt') {
+            uvs.push([parseFloat(parts[1]), parseFloat(parts[2])]);
+          } else if (type === 'f') {
+            // Triangulate polygon faces (tris, quads, ngons)
+            const faceVerts = parts.slice(1).map(tok => {
+              const segs = tok.split('/');
+              const vIdx = parseInt(segs[0], 10);
+              const vtIdx = segs[1] ? parseInt(segs[1], 10) : 0;
+              const vnIdx = segs[2] ? parseInt(segs[2], 10) : 0;
+              return {
+                v: vIdx < 0 ? positions.length + vIdx : vIdx - 1,
+                vt: vtIdx < 0 ? uvs.length + vtIdx : vtIdx - 1,
+                vn: vnIdx < 0 ? normals.length + vnIdx : vnIdx - 1
+              };
+            });
+
+            for (let t = 1; t < faceVerts.length - 1; t++) {
+              const tri = [faceVerts[0], faceVerts[t], faceVerts[t + 1]];
+              tri.forEach(vert => {
+                const p = positions[vert.v] || [0, 0, 0];
+                outPos.push(p[0], p[1], p[2]);
+                if (vert.vn >= 0 && normals[vert.vn]) {
+                  const n = normals[vert.vn];
+                  outNorm.push(n[0], n[1], n[2]);
+                }
+                if (vert.vt >= 0 && uvs[vert.vt]) {
+                  const u = uvs[vert.vt];
+                  outUv.push(u[0], u[1]);
+                }
+              });
+            }
+          }
+        }
+
+        if (outPos.length === 0) {
+          throw new Error('No 3D vertices found in file');
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(outPos, 3));
+        if (outNorm.length === outPos.length) {
+          geo.setAttribute('normal', new THREE.Float32BufferAttribute(outNorm, 3));
+        } else {
+          geo.computeVertexNormals();
+        }
+        if (outUv.length > 0) {
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(outUv, 2));
+        }
+
+        const mesh = new THREE.Mesh(geo, bodyPaintMat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        const group = new THREE.Group();
+        group.add(mesh);
+        return group;
+      }
+
+      // Parse Binary .GLB files
       function parseGLBArrayBuffer(arrayBuffer) {
         const view = new DataView(arrayBuffer);
         const magic = view.getUint32(0, true);
         if (magic !== 0x46546c67) {
-          throw new Error('Not a valid binary .GLB file');
+          throw new Error('Not a valid binary .GLB file (make sure you did not just rename a PNG/JPG or ZIP file!)');
         }
 
         let offset = 12;
@@ -1561,7 +1708,7 @@
         const materials = (gltf.materials || []).map(m => {
           const pbr = m.pbrMetallicRoughness || {};
           const baseCol = pbr.baseColorFactor || [0.8, 0.8, 0.85, 1];
-          const mat = new THREE.MeshPhysicalMaterial({
+          return new THREE.MeshPhysicalMaterial({
             name: m.name || '',
             color: new THREE.Color(baseCol[0], baseCol[1], baseCol[2]),
             metalness: pbr.metallicFactor !== undefined ? pbr.metallicFactor : 0.4,
@@ -1571,7 +1718,6 @@
             transparent: m.alphaMode === 'BLEND' || baseCol[3] < 0.99,
             opacity: baseCol[3]
           });
-          return mat;
         });
 
         const rootGroup = new THREE.Group();
@@ -1592,6 +1738,9 @@
           if (nodeDef.mesh !== undefined) {
             const meshDef = gltf.meshes[nodeDef.mesh];
             meshDef.primitives.forEach(prim => {
+              if (prim.extensions && prim.extensions.KHR_draco_mesh_compression) {
+                throw new Error('This .GLB uses Draco compression. Export without Draco or upload the .OBJ file instead.');
+              }
               const geo = new THREE.BufferGeometry();
               if (prim.attributes.POSITION !== undefined) {
                 geo.setAttribute('position', new THREE.BufferAttribute(getAccessorData(prim.attributes.POSITION), 3));
@@ -1628,64 +1777,78 @@
         return rootGroup;
       }
 
-      function loadCustomCarFromFile(file) {
-        if (!file) return;
-        showToast(`Loading 3D model "${file.name}"...`);
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            const model = parseGLBArrayBuffer(ev.target.result);
+      function installImportedModel(model, fileName) {
+        while (customCarContainer.children.length > 0) {
+          customCarContainer.remove(customCarContainer.children[0]);
+        }
+        customWheelNodes = [];
 
-            while (customCarContainer.children.length > 0) {
-              customCarContainer.remove(customCarContainer.children[0]);
-            }
-            customWheelNodes = [];
+        const rawBox = new THREE.Box3().setFromObject(model);
+        const rawSize = new THREE.Vector3();
+        rawBox.getSize(rawSize);
+        const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z) || 1;
+        const autoScale = 4.6 / maxDim;
+        model.scale.setScalar(autoScale);
 
-            const rawBox = new THREE.Box3().setFromObject(model);
-            const rawSize = new THREE.Vector3();
-            rawBox.getSize(rawSize);
-            const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z) || 1;
-            const autoScale = 4.6 / maxDim;
-            model.scale.setScalar(autoScale);
+        const scaledBox = new THREE.Box3().setFromObject(model);
+        const scaledCenter = new THREE.Vector3();
+        scaledBox.getCenter(scaledCenter);
 
-            const scaledBox = new THREE.Box3().setFromObject(model);
-            const scaledCenter = new THREE.Vector3();
-            scaledBox.getCenter(scaledCenter);
+        model.position.x = -scaledCenter.x;
+        model.position.z = -scaledCenter.z;
+        model.position.y = -scaledBox.min.y;
 
-            model.position.x = -scaledCenter.x;
-            model.position.z = -scaledCenter.z;
-            model.position.y = -scaledBox.min.y;
-
-            model.traverse((child) => {
-              const n = (child.name || '').toLowerCase();
-              if (n.includes('wheel') || n.includes('tire') || n.includes('tyre') || n.includes('rim')) {
-                customWheelNodes.push(child);
-              }
-            });
-
-            const wrapper = new THREE.Group();
-            wrapper.add(model);
-            customCarContainer.add(wrapper);
-
-            loadedCustomScene = wrapper;
-            customModelScale = 1.0;
-            customModelYOffset = 0.0;
-
-            defaultCarGroup.visible = false;
-            customCarContainer.visible = true;
-            usingCustomModel = true;
-
-            renderTuningTab('import');
-            showToast(`Loaded "${file.name}"! Use Rotate/Scale in Custom 3D tab if needed.`);
-          } catch (err) {
-            console.error(err);
-            showToast('Could not read model. Export your CGTrader car as an uncompressed .GLB file in Blender.');
+        model.traverse((child) => {
+          const n = (child.name || '').toLowerCase();
+          if (n.includes('wheel') || n.includes('tire') || n.includes('tyre') || n.includes('rim')) {
+            customWheelNodes.push(child);
           }
-        };
-        reader.readAsArrayBuffer(file);
+        });
+
+        const wrapper = new THREE.Group();
+        wrapper.add(model);
+        customCarContainer.add(wrapper);
+
+        loadedCustomScene = wrapper;
+        customModelScale = 1.0;
+        customModelYOffset = 0.0;
+
+        selectCarPreset('custom');
+        renderTuningTab('cars');
+        showToast(`Loaded "${fileName}"! Use Rotate 90° if the car faces sideways.`);
       }
 
-      document.getElementById('glb-file-input').addEventListener('change', (e) => {
+      function loadCustomCarFromFile(file) {
+        if (!file) return;
+        const lower = file.name.toLowerCase();
+        showToast(`Reading "${file.name}"...`);
+
+        if (lower.endsWith('.obj')) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const model = parseOBJText(ev.target.result);
+              installImportedModel(model, file.name);
+            } catch (err) {
+              showToast(err.message || 'Could not parse .OBJ file.');
+            }
+          };
+          reader.readAsText(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const model = parseGLBArrayBuffer(ev.target.result);
+              installImportedModel(model, file.name);
+            } catch (err) {
+              showToast(err.message || 'Invalid .GLB file. Make sure you upload a real .GLB or .OBJ 3D mesh, not a renamed image!');
+            }
+          };
+          reader.readAsArrayBuffer(file);
+        }
+      }
+
+      document.getElementById('model-file-input').addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
           loadCustomCarFromFile(e.target.files[0]);
         }
@@ -1826,7 +1989,7 @@
       // 6. GARAGE CUSTOMIZATION UI & 3D HOTSPOTS
       // ==========================================
       let gameMode = 'garage';
-      let activeTab = 'paint';
+      let activeTab = 'cars';
 
       const paintPalette = [
         { name: 'Electric Blue', hex: '#0ea5e9' },
@@ -1871,7 +2034,58 @@
         document.querySelectorAll('.hotspot-pin').forEach(p => p.classList.toggle('selected', p.dataset.tab === tab));
         tuningOptionsEl.innerHTML = '';
 
-        if (tab === 'paint') {
+        if (tab === 'cars') {
+          tuningTitleEl.textContent = 'Select Car Body or Upload .OBJ / .GLB';
+
+          [
+            { id: 'supercar', label: 'Apex GT Supercar' },
+            { id: 'jdm', label: 'JDM Drift Coupe' },
+            { id: 'muscle', label: 'V8 Muscle GT' }
+          ].forEach(carOpt => {
+            const btn = document.createElement('button');
+            btn.className = 'part-card' + (activeCarPreset === carOpt.id ? ' active' : '');
+            btn.textContent = carOpt.label;
+            btn.onclick = () => {
+              selectCarPreset(carOpt.id);
+              renderTuningTab('cars');
+            };
+            tuningOptionsEl.appendChild(btn);
+          });
+
+          const uploadBtn = document.createElement('button');
+          uploadBtn.className = 'upload-model-btn';
+          uploadBtn.innerHTML = '📁 UPLOAD .OBJ / .GLB';
+          uploadBtn.onclick = () => document.getElementById('model-file-input').click();
+          tuningOptionsEl.appendChild(uploadBtn);
+
+          if (activeCarPreset === 'custom') {
+            const rotateBtn = document.createElement('button');
+            rotateBtn.className = 'part-card';
+            rotateBtn.textContent = '↻ Rotate 90°';
+            rotateBtn.onclick = () => {
+              if (loadedCustomScene) loadedCustomScene.rotation.y += Math.PI / 2;
+            };
+            tuningOptionsEl.appendChild(rotateBtn);
+
+            const scaleUpBtn = document.createElement('button');
+            scaleUpBtn.className = 'part-card';
+            scaleUpBtn.textContent = 'Scale +';
+            scaleUpBtn.onclick = () => {
+              customModelScale = Math.min(2.5, customModelScale + 0.1);
+              applyCustomTransform();
+            };
+            tuningOptionsEl.appendChild(scaleUpBtn);
+
+            const scaleDownBtn = document.createElement('button');
+            scaleDownBtn.className = 'part-card';
+            scaleDownBtn.textContent = 'Scale -';
+            scaleDownBtn.onclick = () => {
+              customModelScale = Math.max(0.3, customModelScale - 0.1);
+              applyCustomTransform();
+            };
+            tuningOptionsEl.appendChild(scaleDownBtn);
+          }
+        } else if (tab === 'paint') {
           tuningTitleEl.textContent = 'Body Clearcoat Paint';
           paintPalette.forEach(c => {
             const btn = document.createElement('button');
@@ -1880,7 +2094,7 @@
             if ('#' + bodyPaintMat.color.getHexString() === c.hex.toLowerCase()) btn.classList.add('active');
             btn.onclick = () => {
               bodyPaintMat.color.set(c.hex);
-              if (usingCustomModel && loadedCustomScene) {
+              if (activeCarPreset === 'custom' && loadedCustomScene) {
                 loadedCustomScene.traverse(ch => {
                   if (ch.isMesh && ch.material && ch.material.color) {
                     const mName = (ch.material.name || '').toLowerCase();
@@ -1963,53 +2177,6 @@
             };
             tuningOptionsEl.appendChild(btn);
           });
-        } else if (tab === 'import') {
-          tuningTitleEl.textContent = 'Import Custom 3D Car (.GLB)';
-
-          const uploadBtn = document.createElement('button');
-          uploadBtn.className = 'upload-model-btn';
-          uploadBtn.innerHTML = '📁 UPLOAD .GLB FILE';
-          uploadBtn.onclick = () => document.getElementById('glb-file-input').click();
-          tuningOptionsEl.appendChild(uploadBtn);
-
-          if (usingCustomModel) {
-            const rotateBtn = document.createElement('button');
-            rotateBtn.className = 'part-card';
-            rotateBtn.textContent = '↻ Rotate 90°';
-            rotateBtn.onclick = () => {
-              if (loadedCustomScene) loadedCustomScene.rotation.y += Math.PI / 2;
-            };
-            tuningOptionsEl.appendChild(rotateBtn);
-
-            const scaleUpBtn = document.createElement('button');
-            scaleUpBtn.className = 'part-card';
-            scaleUpBtn.textContent = 'Scale +';
-            scaleUpBtn.onclick = () => {
-              customModelScale = Math.min(2.5, customModelScale + 0.1);
-              applyCustomTransform();
-            };
-            tuningOptionsEl.appendChild(scaleUpBtn);
-
-            const scaleDownBtn = document.createElement('button');
-            scaleDownBtn.className = 'part-card';
-            scaleDownBtn.textContent = 'Scale -';
-            scaleDownBtn.onclick = () => {
-              customModelScale = Math.max(0.3, customModelScale - 0.1);
-              applyCustomTransform();
-            };
-            tuningOptionsEl.appendChild(scaleDownBtn);
-
-            const resetCarBtn = document.createElement('button');
-            resetCarBtn.className = 'part-card';
-            resetCarBtn.textContent = 'Use Built-In Supercar';
-            resetCarBtn.onclick = () => {
-              usingCustomModel = false;
-              customCarContainer.visible = false;
-              defaultCarGroup.visible = true;
-              renderTuningTab('import');
-            };
-            tuningOptionsEl.appendChild(resetCarBtn);
-          }
         }
 
         const goBtn = document.createElement('button');
@@ -2022,13 +2189,13 @@
       document.querySelectorAll('.tab-btn, .hotspot-pin').forEach(el => {
         el.addEventListener('click', () => renderTuningTab(el.dataset.tab));
       });
-      renderTuningTab('paint');
+      renderTuningTab('cars');
 
       const hotspotAnchors = [
+        { el: document.querySelector('.pin-car'), localPos: new THREE.Vector3(0, 1.25, 0.25) },
         { el: document.querySelector('.pin-paint'), localPos: new THREE.Vector3(-0.98, 0.72, 0.15) },
         { el: document.querySelector('.pin-spoiler'), localPos: new THREE.Vector3(0, 1.22, -2.00) },
-        { el: document.querySelector('.pin-rims'), localPos: new THREE.Vector3(-0.96, 0.42, 1.38) },
-        { el: document.querySelector('.pin-import'), localPos: new THREE.Vector3(0, 1.25, 0.25) }
+        { el: document.querySelector('.pin-rims'), localPos: new THREE.Vector3(-0.96, 0.42, 1.38) }
       ];
 
       function updateHotspotPositions() {
@@ -2318,7 +2485,7 @@
           w.spinGroup.rotation.x += w.isLeft ? -wheelAngularVel : wheelAngularVel;
         });
 
-        if (usingCustomModel && customWheelNodes.length > 0) {
+        if (activeCarPreset === 'custom' && customWheelNodes.length > 0) {
           customWheelNodes.forEach(node => {
             node.rotation.x += wheelAngularVel;
           });
