@@ -157,7 +157,6 @@
             position: relative;
         }
 
-        /* Left Navigation Rail */
         .nav-rail {
             width: var(--rail-w);
             background: var(--bg-rail);
@@ -214,7 +213,6 @@
             transition: transform 0.3s var(--spring);
         }
 
-        /* Middle Contextual Sidebar */
         .context-sidebar {
             width: var(--sidebar-w);
             background: var(--bg-surface);
@@ -331,7 +329,7 @@
         }
 
         /* ==========================================================================
-           4. MAIN WORKSPACE & VIEWS (MESSAGES, FEED, REELS, STORE, SETTINGS)
+           4. MAIN WORKSPACE & VIEWS
            ========================================================================== */
         .main-workspace {
             flex: 1;
@@ -421,7 +419,6 @@
         .icon-btn:hover { color: var(--accent); background: var(--bg-elevated); transform: translateY(-1px); }
         .icon-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
-        /* View Containers */
         .view-pane {
             display: none;
             flex: 1;
@@ -432,7 +429,7 @@
         .view-pane.active { display: flex; }
 
         /* ==========================================================================
-           5. CHAT THREAD, BUBBLES, WHISPER VAPORIZE & IN-CHAT WIDGETS
+           5. CLEAN HUMAN CHAT THREAD, MESSAGE GROUPING & WIDGETS
            ========================================================================== */
         .watch-party-theater {
             display: none;
@@ -471,12 +468,12 @@
             padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             position: relative;
         }
 
         @keyframes bubblePopIn {
-            0% { opacity: 0; transform: translateY(12px) scale(0.95); }
+            0% { opacity: 0; transform: translateY(10px) scale(0.96); }
             100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes whisperVaporize {
@@ -487,9 +484,11 @@
         .msg-row {
             display: flex;
             flex-direction: column;
-            max-width: 78%;
-            animation: bubblePopIn 0.3s var(--spring) forwards;
+            max-width: 76%;
+            animation: bubblePopIn 0.25s var(--spring) forwards;
+            position: relative;
         }
+        .msg-row.grouped { margin-top: -4px; }
         .msg-row.sent { align-self: flex-end; align-items: flex-end; }
         .msg-row.received { align-self: flex-start; align-items: flex-start; }
         .msg-row.vaporizing { animation: whisperVaporize 0.8s ease forwards; }
@@ -501,7 +500,7 @@
             font-size: 11.5px;
             font-weight: 600;
             color: var(--text-secondary);
-            margin-bottom: 4px;
+            margin-bottom: 3px;
             padding: 0 4px;
         }
 
@@ -522,7 +521,7 @@
 
         .msg-bubble {
             padding: 10px 14px;
-            border-radius: 16px;
+            border-radius: 18px;
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
             box-shadow: var(--shadow-sm);
@@ -535,10 +534,16 @@
             background: var(--accent);
             color: #ffffff;
             border-color: transparent;
-            border-bottom-right-radius: 4px;
+            border-bottom-right-radius: 5px;
         }
         .msg-row.received .msg-bubble {
-            border-bottom-left-radius: 4px;
+            border-bottom-left-radius: 5px;
+        }
+        .msg-bubble.clean-media {
+            background: var(--bg-surface) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color) !important;
+            padding: 8px;
         }
 
         .quote-preview-box {
@@ -552,33 +557,31 @@
         }
 
         .msg-hover-actions {
-            display: flex;
+            display: none;
             gap: 4px;
-            margin-top: 4px;
-            opacity: 0.7;
+            margin-top: 3px;
+        }
+        .msg-row:hover .msg-hover-actions,
+        .msg-row.selected .msg-hover-actions {
+            display: flex;
         }
         .msg-hover-actions button {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
             color: var(--text-secondary);
             border-radius: 8px;
-            padding: 3px 7px;
+            padding: 2px 8px;
             font-size: 11px;
+            font-weight: 600;
             cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
         }
 
-        /* Interactive Chat Widgets (Poll, Timer, Sketchpad, Mod Card) */
         .widget-card {
             background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 14px;
-            min-width: 240px;
-            max-width: 340px;
-            box-shadow: var(--shadow-md);
+            border-radius: 12px;
+            padding: 10px;
+            min-width: 230px;
+            max-width: 320px;
             color: var(--text-primary);
         }
         .poll-option-btn {
@@ -617,7 +620,6 @@
         }
         .reply-context-bar.active { display: flex; }
 
-        /* Chat Composer Dock */
         .chat-composer {
             padding: 10px 14px;
             padding-bottom: calc(10px + env(safe-area-inset-bottom));
@@ -636,7 +638,7 @@
             border: 1px solid var(--border-color);
             background: var(--bg-elevated);
             color: var(--text-primary);
-            font-size: 16px; /* Prevents iOS Safari auto-zoom */
+            font-size: 16px;
             outline: none;
             transition: border-color 0.2s ease, background 0.2s ease;
         }
@@ -675,7 +677,7 @@
         .sticker-btn:hover { transform: scale(1.12); border-color: var(--accent); }
 
         /* ==========================================================================
-           6. SOCIAL FEED, REELS VERTICAL SNAP-SCROLLER & STORE
+           6. CLASSIC YOUTUBE SHORTS PLAYER UI & SOCIAL FEED
            ========================================================================== */
         .feed-container {
             flex: 1;
@@ -722,16 +724,20 @@
             align-self: flex-start;
         }
 
-        /* Reels Vertical Snap Player */
+        /* Classic YouTube Shorts 9:16 Centered Stage */
         .reels-viewport {
             flex: 1;
             overflow-y: scroll;
             scroll-snap-type: y mandatory;
-            background: #05070a;
+            background: #0f0f0f;
             position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
         .reel-slide {
             width: 100%;
+            min-height: 100%;
             height: 100%;
             scroll-snap-align: start;
             scroll-snap-stop: always;
@@ -739,48 +745,160 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #0a0d14;
-            overflow: hidden;
+            padding: 12px;
+            flex-shrink: 0;
         }
-        .reel-slide video {
+        .yt-shorts-card {
+            position: relative;
+            height: 100%;
+            max-height: calc(100dvh - 135px);
+            aspect-ratio: 9 / 16;
+            max-width: 100%;
+            background: #000000;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .yt-shorts-card video {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            max-width: 480px;
+            display: block;
+            cursor: pointer;
         }
-        .reel-overlay-info {
+        .yt-shorts-top-bar {
             position: absolute;
-            bottom: 24px;
-            left: 20px;
-            right: 80px;
-            color: #ffffff;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-            pointer-events: none;
-        }
-        .reel-side-actions {
-            position: absolute;
-            right: 16px;
-            bottom: 28px;
+            top: 12px;
+            left: 12px;
+            right: 12px;
             display: flex;
-            flex-direction: column;
-            gap: 16px;
+            justify-content: space-between;
             align-items: center;
+            z-index: 4;
         }
-        .reel-action-circle {
-            width: 48px;
-            height: 48px;
+        .yt-pill-btn {
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.16);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: none;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
         }
+        .yt-shorts-gradient {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 42%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .yt-shorts-bottom-info {
+            position: absolute;
+            left: 14px;
+            right: 68px;
+            bottom: 18px;
+            color: #ffffff;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .yt-channel-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .yt-sub-btn {
+            background: #ffffff;
+            color: #0f0f0f;
+            border: none;
+            border-radius: 99px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .yt-sub-btn.subscribed {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+        .yt-shorts-actions {
+            position: absolute;
+            right: 10px;
+            bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: center;
+            z-index: 4;
+        }
+        .yt-action-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+        }
+        .yt-action-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            border: none;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s var(--spring), background 0.2s ease;
+        }
+        .yt-action-circle:active { transform: scale(0.9); }
+        .yt-action-circle.active { background: #ffffff; color: #0f0f0f; }
 
-        /* Floating Reaction Physics Burst */
+        .yt-progress-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.25);
+            z-index: 5;
+            cursor: pointer;
+        }
+        .yt-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #ff0033;
+            transition: width 0.1s linear;
+        }
+
+        .shorts-comments-drawer {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 15, 15, 0.94);
+            backdrop-filter: blur(12px);
+            color: #ffffff;
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+            padding: 14px;
+        }
+        .shorts-comments-drawer.open { display: flex; animation: bubblePopIn 0.25s var(--spring); }
+
         @keyframes floatBurst {
             0% { opacity: 1; transform: translateY(0) scale(0.6) rotate(0deg); }
             50% { opacity: 1; transform: translateY(-90px) scale(1.25) rotate(12deg); }
@@ -794,7 +912,30 @@
         }
 
         /* ==========================================================================
-           7. FULLSCREEN WEBRTC CALL & STAGE MODE OVERLAY
+           7. NEXUS BOT SIMULATED EMAIL NOTIFICATION TOAST
+           ========================================================================== */
+        .nexus-bot-toast {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            width: calc(100% - 32px);
+            max-width: 390px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: var(--shadow-lg);
+            z-index: 9800;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            animation: bubblePopIn 0.3s var(--spring);
+        }
+        .nexus-bot-toast.open { display: flex; }
+
+        /* ==========================================================================
+           8. FULLSCREEN WEBRTC CALL & SCREEN SHARE OVERLAY
            ========================================================================== */
         #call-stage-overlay {
             position: fixed;
@@ -846,20 +987,21 @@
             margin: 14px 0;
         }
         .call-video-grid.active { display: flex; align-items: center; justify-content: center; }
-        .call-video-grid video#remote-video { width: 100%; height: 100%; object-fit: cover; }
+        .call-video-grid video#remote-video { width: 100%; height: 100%; object-fit: contain; background: #000; }
         .pip-local-box {
             position: absolute;
             bottom: 16px;
             right: 16px;
-            width: 110px;
-            height: 155px;
+            width: 130px;
+            height: 175px;
             border-radius: 14px;
             overflow: hidden;
             border: 2px solid rgba(255, 255, 255, 0.25);
             background: #000;
             box-shadow: var(--shadow-lg);
         }
-        .pip-local-box video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .pip-local-box video { width: 100%; height: 100%; object-fit: cover; }
+        .pip-local-box video.mirrored { transform: scaleX(-1); }
 
         .stage-mode-panel {
             display: none;
@@ -899,7 +1041,7 @@
         .call-circle-btn.accept { background: #10b981; border-color: #10b981; }
 
         /* ==========================================================================
-           8. MODALS (ONBOARDING, SERVER BUILDER, BOT STUDIO, INVITE CARD)
+           9. MODALS & MOBILE RESPONSIVE
            ========================================================================== */
         .modal-backdrop {
             position: fixed;
@@ -958,9 +1100,6 @@
             z-index: 25;
         }
 
-        /* ==========================================================================
-           9. MOBILE RESPONSIVE BREAKPOINT (<= 768px)
-           ========================================================================== */
         @media (max-width: 768px) {
             .mobile-drawer-btn { display: inline-flex; }
 
@@ -1005,6 +1144,7 @@
             .context-sidebar.open { transform: translateX(0); }
             .drawer-scrim.open { display: block; }
             .msg-row { max-width: 86%; }
+            .yt-shorts-card { max-height: calc(100dvh - 185px); }
         }
     </style>
 </head>
@@ -1012,9 +1152,24 @@
 
 <audio id="remote-audio-player" autoplay playsinline></audio>
 
-<!-- ==========================================================================
-     ZERO-FRICTION ONBOARDING MODAL (SKIPPED AUTOMATICALLY ON INVITE LINKS)
-     ========================================================================== -->
+<!-- NEXUS BOT EMAIL VERIFICATION NOTIFICATION CARD -->
+<div class="nexus-bot-toast" id="nexus-bot-toast">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span class="badge-pill bot" id="toast-bot-badge">Nexus Bot</span>
+            <strong style="font-size:13.5px;">Security Verification</strong>
+        </div>
+        <button class="btn btn-sm" style="padding:3px 8px;" onclick="document.getElementById('nexus-bot-toast').classList.remove('open')">Dismiss</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--text-secondary);" id="toast-bot-recipient">To: user@gmail.com</div>
+    <div style="font-size:13px;">Your 6-digit verification code (expires in <strong>2 minutes</strong>):</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-elevated); padding:10px 14px; border-radius:10px;">
+        <span id="toast-bot-code" style="font-family:monospace; font-size:22px; font-weight:800; letter-spacing:4px; color:var(--accent);">000000</span>
+        <button class="btn btn-sm btn-primary" onclick="copyBotVerificationCode()">Copy Code</button>
+    </div>
+</div>
+
+<!-- ONBOARDING MODAL -->
 <div class="modal-backdrop" id="onboarding-modal">
     <div class="modal-box">
         <div style="display:flex; align-items:center; gap:12px;">
@@ -1040,9 +1195,7 @@
     </div>
 </div>
 
-<!-- ==========================================================================
-     SHAREABLE PNG INVITE CARD & LINK MODAL
-     ========================================================================== -->
+<!-- SHAREABLE PNG INVITE CARD & LINK MODAL -->
 <div class="modal-backdrop" id="invite-card-modal">
     <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1061,9 +1214,7 @@
     </div>
 </div>
 
-<!-- ==========================================================================
-     CREATE SERVER & DEVELOPER BOT BUILDER MODAL
-     ========================================================================== -->
+<!-- CREATE SERVER & DEVELOPER BOT BUILDER MODAL -->
 <div class="modal-backdrop" id="server-studio-modal">
     <div class="modal-box" style="max-width:480px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1114,9 +1265,7 @@
     </div>
 </div>
 
-<!-- ==========================================================================
-     FULLSCREEN WEBRTC VOICE / VIDEO & STAGE MODE OVERLAY
-     ========================================================================== -->
+<!-- FULLSCREEN WEBRTC VOICE / VIDEO & SCREEN SHARE OVERLAY -->
 <div id="call-stage-overlay">
     <div style="display:flex; justify-content:space-between; align-items:center;">
         <div style="display:flex; align-items:center; gap:8px; background:rgba(16,185,129,0.16); color:#34d399; padding:6px 12px; border-radius:99px; font-size:12px; font-weight:700;">
@@ -1132,17 +1281,15 @@
         <div class="radar-pulse-ring" id="call-peer-initial">N</div>
         <h2 style="margin:24px 0 6px; font-size:22px;" id="call-peer-label">Connecting...</h2>
         <div style="font-size:14px; color:#9ca3af; background:rgba(255,255,255,0.08); padding:6px 16px; border-radius:99px;" id="call-timer-display">Ringing...</div>
-        <div id="voice-reactive-bars" style="margin-top:20px; height:28px; display:flex; align-items:center; gap:5px;"></div>
     </div>
 
     <div class="call-video-grid" id="call-video-grid">
         <video id="remote-video" autoplay playsinline></video>
         <div class="pip-local-box">
-            <video id="local-video" autoplay playsinline muted></video>
+            <video id="local-video" class="mirrored" autoplay playsinline muted></video>
         </div>
     </div>
 
-    <!-- Live Stage Mode Panel (Speakers vs Listeners + Raise Hand) -->
     <div class="stage-mode-panel" id="stage-mode-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <strong style="font-size:13px; text-transform:uppercase; letter-spacing:0.5px;">Live Stage Room</strong>
@@ -1160,13 +1307,10 @@
     </div>
 </div>
 
-<!-- ==========================================================================
-     MAIN APPLICATION SHELL
-     ========================================================================== -->
+<!-- MAIN APPLICATION SHELL -->
 <div id="app-shell">
     <div class="drawer-scrim" id="drawer-scrim" onclick="toggleMobileDrawer(false)"></div>
 
-    <!-- Left Navigation Rail -->
     <nav class="nav-rail">
         <div class="brand-mark" id="rail-brand-mark"></div>
         <button class="nav-btn active" data-nav="messages" onclick="switchNavTab('messages')">
@@ -1187,7 +1331,7 @@
         </button>
         <button class="nav-btn" data-nav="reels" onclick="switchNavTab('reels')">
             <span class="nav-icon" data-icon="reels"></span>
-            <span>Reels</span>
+            <span>Shorts</span>
         </button>
         <button class="nav-btn" data-nav="store" onclick="switchNavTab('store')">
             <span class="nav-icon" data-icon="store"></span>
@@ -1199,7 +1343,6 @@
         </button>
     </nav>
 
-    <!-- Middle Contextual Sidebar -->
     <aside class="context-sidebar" id="context-sidebar">
         <div class="sidebar-top">
             <div class="user-pill" onclick="switchNavTab('settings'); toggleMobileDrawer(false);">
@@ -1215,7 +1358,6 @@
         <div class="sidebar-scroll" id="sidebar-list"></div>
     </aside>
 
-    <!-- Main Workspace -->
     <main class="main-workspace">
         <header class="workspace-header">
             <div class="header-left">
@@ -1237,7 +1379,6 @@
 
         <!-- VIEW 1: MESSAGES & SERVERS -->
         <section class="view-pane active" id="view-messages">
-            <!-- Watch Party Synchronized Theater -->
             <div class="watch-party-theater" id="watch-party-theater">
                 <div style="display:flex; gap:8px; align-items:center;">
                     <input type="text" id="watch-party-url" class="text-input" placeholder="Paste direct .mp4 video URL to watch together..." style="padding:8px 12px; font-size:14px; background:#181c24; color:#fff;">
@@ -1288,13 +1429,13 @@
             </div>
         </section>
 
-        <!-- VIEW 3: REELS VERTICAL SNAP-SCROLLER -->
+        <!-- VIEW 3: CLASSIC YOUTUBE SHORTS VERTICAL SNAP-SCROLLER -->
         <section class="view-pane" id="view-reels">
             <div style="padding:10px 16px; background:var(--bg-surface); border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:13px; font-weight:700;">Short Videos</span>
+                <span style="font-size:14px; font-weight:700;">Shorts</span>
                 <div style="display:flex; gap:8px;">
-                    <input type="file" id="reel-upload-input" accept="video/*" style="display:none;" onchange="handleReelVideoUpload(event)">
-                    <button class="btn btn-sm btn-primary" onclick="document.getElementById('reel-upload-input').click()">+ Upload Reel</button>
+                    <input type="file" id="reel-upload-input" accept="video/mp4,video/webm,video/quicktime,video/*" style="display:none;" onchange="handleReelVideoUpload(event)">
+                    <button class="btn btn-sm btn-primary" onclick="document.getElementById('reel-upload-input').click()">+ Upload Short</button>
                 </div>
             </div>
             <div class="reels-viewport" id="reels-viewport" onscroll="handleReelSnapScroll()"></div>
@@ -1307,7 +1448,7 @@
             </div>
         </section>
 
-        <!-- VIEW 5: SETTINGS, GOOGLE LINKING & BACKUP -->
+        <!-- VIEW 5: SETTINGS, NEXUS BOT EMAIL VERIFICATION & BACKUP -->
         <section class="view-pane" id="view-settings">
             <div class="feed-container">
                 <div class="feed-column" id="settings-container"></div>
@@ -1345,15 +1486,22 @@ const ICONS = {
     hangup: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>`,
     lock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
     play: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
-    stickerTrigger: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor" fill-opacity="0.16"/></svg>`
+    stickerTrigger: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor" fill-opacity="0.16"/></svg>`,
+    thumbUp: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`,
+    thumbDown: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>`,
+    comment: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+    share: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+    volumeOn: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
+    volumeOff: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+    checkCircle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`
 };
 
 const STICKERS = [
-    { id: "heart-burst", label: "Heart Burst", svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#ef4444" fill-opacity="0.25" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>` },
-    { id: "sparkle-star", label: "Sparkle Star", svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>` },
-    { id: "rocket-boost", label: "Rocket Boost", svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#3b82f6" fill-opacity="0.25" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>` },
-    { id: "fire-wave", label: "Fire Wave", svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#ea580c" fill-opacity="0.25" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4.5-3 6.5-3 10a4 4 0 0 0 8 0c0-2.5-1.5-4.5-2-6 2 1 4 3.5 4 7a7 7 0 1 1-14 0c0-4.5 3.5-8 7-11z"/></svg>` },
-    { id: "laugh-pulse", label: "Joy Pulse", svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>` }
+    { id: "heart-burst", label: "Heart Burst", svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="#ef4444" fill-opacity="0.25" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>` },
+    { id: "sparkle-star", label: "Sparkle Star", svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>` },
+    { id: "rocket-boost", label: "Rocket Boost", svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="#3b82f6" fill-opacity="0.25" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>` },
+    { id: "fire-wave", label: "Fire Wave", svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="#ea580c" fill-opacity="0.25" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4.5-3 6.5-3 10a4 4 0 0 0 8 0c0-2.5-1.5-4.5-2-6 2 1 4 3.5 4 7a7 7 0 1 1-14 0c0-4.5 3.5-8 7-11z"/></svg>` },
+    { id: "laugh-pulse", label: "Joy Pulse", svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>` }
 ];
 
 const FRAME_SVGS = {
@@ -1433,8 +1581,8 @@ const SoundEngine = {
 /* ==========================================================================
    3. INDEXEDDB PERSISTENCE & WEB CRYPTO ECDSA IDENTITY ENGINE
    ========================================================================== */
-const GOOGLE_CLIENT_ID = ""; // Ready for live Google OAuth integration
-const DB_NAME = "NexusChatDB_v1";
+const GOOGLE_CLIENT_ID = "";
+const DB_NAME = "NexusChatDB_v2";
 let dbInstance = null;
 
 function openNexusDB() {
@@ -1506,11 +1654,12 @@ const CryptoIdentity = {
    4. GLOBAL APPLICATION STATE
    ========================================================================== */
 const AppState = {
-    profile: null, // { handle, tag, avatar, isGuest, googleEmail, xp }
+    profile: null,
     activeNav: "messages",
     activeRoomId: "global-lobby",
     whisperMode: false,
     vibeSync: false,
+    shortsMuted: false,
     quoteReply: null,
     pendingFeedImage: "",
     servers: {
@@ -1530,15 +1679,35 @@ const AppState = {
         }
     },
     messages: { "global-lobby": [] },
-    friends: [], // [{ handle, tag, fp, streak, lastDate }]
+    friends: [],
     blockedFps: [],
-    onlinePeers: {}, // fp -> { handle, tag, lastSeen }
+    onlinePeers: {},
     posts: [
-        { id: "p1", author: "Maya#1042", avatar: "", text: "Welcome to NexusChat! Enjoy global voice calls, synced Watch Parties, and custom servers.", image: "", likes: ["seed"], comments: [] }
+        { id: "p1", author: "Maya#1042", avatar: "", text: "Welcome to NexusChat! Enjoy global voice calls, screen sharing, and YouTube-style Shorts.", image: "", likes: ["seed"], comments: [] }
     ],
     reels: [
-        { id: "r1", author: "Liam#8831", caption: "Late night studio session & chill synth waves", src: "", likes: [], gradient: "linear-gradient(135deg, #1e3a8a, #7c3aed)" },
-        { id: "r2", author: "Aria#4920", caption: "Swipe vertically or toggle Vibe Sync to watch Reels together", src: "", likes: [], gradient: "linear-gradient(135deg, #065f46, #0284c7)" }
+        {
+            id: "r1",
+            author: "Liam#8831",
+            caption: "Late night synth session — tap video to play/pause or upload your own Short!",
+            src: "",
+            likes: ["seed"],
+            dislikes: [],
+            subscribed: false,
+            comments: [{ author: "Maya#1042", text: "Clean sound design!" }],
+            gradient: "linear-gradient(160deg, #1d4ed8 0%, #4338ca 50%, #0f172a 100%)"
+        },
+        {
+            id: "r2",
+            author: "Aria#4920",
+            caption: "Swipe vertically or toggle Vibe Sync in the header to watch Shorts with a friend",
+            src: "",
+            likes: [],
+            dislikes: [],
+            subscribed: false,
+            comments: [],
+            gradient: "linear-gradient(160deg, #047857 0%, #0369a1 55%, #090d16 100%)"
+        }
     ],
     settings: {
         theme: "light",
@@ -1568,21 +1737,22 @@ window.addEventListener("DOMContentLoaded", async () => {
         if (savedState.friends) AppState.friends = savedState.friends;
         if (savedState.blockedFps) AppState.blockedFps = savedState.blockedFps;
         if (savedState.posts) AppState.posts = savedState.posts;
-        if (savedState.reels) AppState.reels = savedState.reels;
+        if (savedState.reels) {
+            const validReels = savedState.reels.filter(r => !r.src || !r.src.startsWith("blob:"));
+            if (validReels.length > 0) AppState.reels = validReels;
+        }
     }
 
     applyThemeAndMotion();
 
-    // Check URL invite parameters (?room=TOKEN or ?server=TOKEN)
     const params = new URLSearchParams(window.location.search);
     const roomToken = params.get("room");
     const serverToken = params.get("server");
 
     if (roomToken || serverToken) {
-        // Zero-friction instant entry as Guest if no profile exists yet
         if (!AppState.profile) {
             const randTag = String(Math.floor(1000 + Math.random() * 9000));
-            AppState.profile = { handle: "Guest", tag: randTag, avatar: "", isGuest: true, googleEmail: "", xp: 10 };
+            AppState.profile = { handle: "Guest", tag: randTag, avatar: "", isGuest: true, googleEmail: "", emailVerified: false };
             await saveStateSnapshot();
         }
         joinInviteRoom(roomToken || serverToken, Boolean(serverToken));
@@ -1612,7 +1782,7 @@ async function commitUserAccount(asGuest) {
         avatar: AppState._tempAvatar || "",
         isGuest: asGuest,
         googleEmail: "",
-        xp: 15
+        emailVerified: false
     };
     await saveStateSnapshot();
     closeModal("onboarding-modal");
@@ -1669,7 +1839,7 @@ async function saveStateSnapshot() {
 }
 
 /* ==========================================================================
-   6. SAFETY FILTER, XSS SANITIZATION & STREAK / XP HELPERS
+   6. SAFETY FILTER, XSS SANITIZATION & STREAKS
    ========================================================================== */
 const PROFANITY_LIST = ["fuck", "shit", "bitch", "asshole", "bastard", "dick", "slut", "whore", "cunt"];
 
@@ -1690,24 +1860,14 @@ function filterProfanity(text, forceMask = false) {
     return out;
 }
 
-function getXpLevelBadge(xp = 10) {
-    const lvl = Math.max(1, Math.floor(xp / 25) + 1);
-    if (lvl >= 10) return `Level ${lvl} VIP`;
-    if (lvl >= 5) return `Level ${lvl} Regular`;
-    return `Level ${lvl}`;
-}
-
-function recordDailyInteraction(peerFp, peerHandle, peerTag) {
+function recordDailyInteraction(peerFp) {
     if (!peerFp || peerFp === CryptoIdentity.fingerprint) return;
     const today = new Date().toISOString().slice(0, 10);
-    let friend = AppState.friends.find(f => f.fp === peerFp);
-    if (friend) {
-        if (friend.lastDate !== today) {
-            friend.streak = (friend.streak || 0) + 1;
-            friend.lastDate = today;
-        }
+    const friend = AppState.friends.find(f => f.fp === peerFp);
+    if (friend && friend.lastDate !== today) {
+        friend.streak = (friend.streak || 0) + 1;
+        friend.lastDate = today;
     }
-    AppState.profile.xp = (AppState.profile.xp || 0) + 2;
 }
 
 /* ==========================================================================
@@ -1746,7 +1906,6 @@ function connectGlobalMqtt() {
         statusEl.style.color = "var(--success)";
         mqttClient.subscribe(subscribedTopic);
         publishPresence("online");
-        // Request catch-up history from online peers
         publishSignedPacket({ type: "sync-request" });
     });
 
@@ -1762,7 +1921,6 @@ function connectGlobalMqtt() {
         if (!pkt || pkt.fp === CryptoIdentity.fingerprint) return;
         if (AppState.blockedFps.includes(pkt.fp)) return;
 
-        // Presence updates
         if (pkt.type === "presence") {
             if (pkt.status === "offline") delete AppState.onlinePeers[pkt.fp];
             else AppState.onlinePeers[pkt.fp] = { handle: pkt.handle, tag: pkt.tag, lastSeen: Date.now() };
@@ -1770,7 +1928,6 @@ function connectGlobalMqtt() {
             return;
         }
 
-        // Verify cryptographic signature on all messages & commands
         if (pkt.sig && pkt.pubJwk) {
             const valid = await CryptoIdentity.verify(pkt.signedBody, pkt.sig, pkt.pubJwk);
             if (!valid) return;
@@ -1855,7 +2012,6 @@ async function sendChatMessage() {
     const rawText = input.value.trim();
     if (!rawText) return;
 
-    // Check if local user is currently muted
     if (UserModState.mutedUntil[CryptoIdentity.fingerprint] > Date.now()) {
         alert("You are temporarily muted in this server.");
         return;
@@ -1863,7 +2019,6 @@ async function sendChatMessage() {
 
     input.value = "";
 
-    // Check Slash Commands
     if (rawText.startsWith("/")) {
         const handled = await processSlashCommand(rawText);
         if (handled) return;
@@ -1874,8 +2029,6 @@ async function sendChatMessage() {
         id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         fp: CryptoIdentity.fingerprint,
         author: `${AppState.profile.handle}#${AppState.profile.tag}`,
-        xp: AppState.profile.xp || 10,
-        frame: AppState.settings.activeFrame,
         kind: "text",
         text: cleanText,
         whisper: AppState.whisperMode,
@@ -1884,11 +2037,9 @@ async function sendChatMessage() {
     };
 
     clearQuoteReply();
-    pushMessageToRoom(msgObj, true);
+    pushMessageToRoom(msgObj);
     await publishSignedPacket({ type: "chat", message: msgObj });
     SoundEngine.playUi("send");
-
-    // Check Custom Server Bots
     triggerMatchingServerBots(rawText);
 }
 
@@ -1898,18 +2049,17 @@ function receiveIncomingMessage(msg) {
     if (UserModState.mutedUntil[msg.fp] > Date.now()) return;
 
     msg.text = filterProfanity(sanitizeText(msg.text || ""));
-    recordDailyInteraction(msg.fp, msg.author.split("#")[0], msg.author.split("#")[1]);
-    pushMessageToRoom(msg, false);
+    recordDailyInteraction(msg.fp);
+    pushMessageToRoom(msg);
     SoundEngine.playUi("receive");
 }
 
-function pushMessageToRoom(msg, isOwn) {
+function pushMessageToRoom(msg) {
     if (!AppState.messages[AppState.activeRoomId]) AppState.messages[AppState.activeRoomId] = [];
     AppState.messages[AppState.activeRoomId].push(msg);
     renderMessages();
     if (!msg.whisper) saveStateSnapshot();
 
-    // Whisper Mode: self-destruct with particle vaporize after 10 seconds
     if (msg.whisper) {
         setTimeout(() => {
             const row = document.querySelector(`[data-msg-id="${msg.id}"]`);
@@ -1942,7 +2092,7 @@ async function processSlashCommand(cmdText) {
             options: options.map(label => ({ label, voters: [] })),
             ts: Date.now()
         };
-        pushMessageToRoom(msgObj, true);
+        pushMessageToRoom(msgObj);
         await publishSignedPacket({ type: "chat", message: msgObj });
         return true;
     }
@@ -1958,7 +2108,7 @@ async function processSlashCommand(cmdText) {
             durationMins: mins,
             ts: Date.now()
         };
-        pushMessageToRoom(msgObj, true);
+        pushMessageToRoom(msgObj);
         await publishSignedPacket({ type: "chat", message: msgObj });
         return true;
     }
@@ -1971,12 +2121,11 @@ async function processSlashCommand(cmdText) {
             kind: "draw",
             ts: Date.now()
         };
-        pushMessageToRoom(msgObj, true);
+        pushMessageToRoom(msgObj);
         await publishSignedPacket({ type: "chat", message: msgObj });
         return true;
     }
 
-    // Verified Admin Moderation Commands
     if (["/warn", "/mute", "/kick", "/ban", "/unban", "/clear"].includes(cmd)) {
         if (!isOwnerOrAdmin) {
             alert("Only Server Owners and verified Admins can run moderation commands.");
@@ -2001,7 +2150,6 @@ async function processSlashCommand(cmdText) {
 }
 
 function handleVerifiedModAction(pkt) {
-    const srv = AppState.servers[AppState.activeRoomId];
     if (pkt.action === "clear") {
         AppState.messages[AppState.activeRoomId] = [];
         renderMessages();
@@ -2046,7 +2194,7 @@ function pushSystemModCard(text) {
         kind: "mod",
         text,
         ts: Date.now()
-    }, false);
+    });
 }
 
 async function triggerMatchingServerBots(rawText) {
@@ -2069,7 +2217,7 @@ async function triggerMatchingServerBots(rawText) {
                 ts: Date.now()
             };
             setTimeout(async () => {
-                pushMessageToRoom(botMsg, false);
+                pushMessageToRoom(botMsg);
                 await publishSignedPacket({ type: "chat", message: botMsg });
             }, 350);
         }
@@ -2103,7 +2251,7 @@ async function toggleVoiceNoteRecord() {
                         whisper: AppState.whisperMode,
                         ts: Date.now()
                     };
-                    pushMessageToRoom(msgObj, true);
+                    pushMessageToRoom(msgObj);
                     await publishSignedPacket({ type: "chat", message: msgObj });
                 };
                 reader.readAsDataURL(blob);
@@ -2120,9 +2268,8 @@ async function toggleVoiceNoteRecord() {
         btn.classList.remove("active");
     }
 }
-
 /* ==========================================================================
-   9. RENDERING MESSAGES & INTERACTIVE WIDGETS (POLL, TIMER, SKETCHPAD)
+   9. CLEAN GROUPED MESSAGES, STICKERS & INTERACTIVE WIDGETS
    ========================================================================== */
 function renderMessages() {
     const box = document.getElementById("chat-messages");
@@ -2130,46 +2277,45 @@ function renderMessages() {
     box.innerHTML = "";
 
     const list = AppState.messages[AppState.activeRoomId] || [];
-    list.forEach((msg) => {
+    list.forEach((msg, idx) => {
         const isOwn = msg.fp === CryptoIdentity.fingerprint && !msg.isBot;
+        const prev = list[idx - 1];
+        const isGrouped = prev && prev.fp === msg.fp && prev.isBot === msg.isBot && (msg.ts - prev.ts < 120000);
+
         const row = document.createElement("div");
-        row.className = `msg-row ${isOwn ? "sent" : "received"}`;
+        row.className = `msg-row ${isOwn ? "sent" : "received"}${isGrouped ? " grouped" : ""}`;
         row.dataset.msgId = msg.id;
 
-        const meta = document.createElement("div");
-        meta.className = "msg-meta-header";
-        const authorSpan = document.createElement("span");
-        authorSpan.textContent = msg.author;
-        meta.appendChild(authorSpan);
+        if (!isGrouped) {
+            const meta = document.createElement("div");
+            meta.className = "msg-meta-header";
+            const authorSpan = document.createElement("span");
+            authorSpan.textContent = msg.author;
+            meta.appendChild(authorSpan);
 
-        if (msg.isBot) {
-            const b = document.createElement("span");
-            b.className = "badge-pill bot";
-            b.innerHTML = `${ICONS.botBadge} BOT`;
-            meta.appendChild(b);
-        } else if (msg.fp !== "system") {
-            const lvl = document.createElement("span");
-            lvl.className = "badge-pill";
-            lvl.textContent = getXpLevelBadge(msg.xp);
-            meta.appendChild(lvl);
-
-            const friend = AppState.friends.find(f => f.fp === msg.fp);
-            if (friend && friend.streak > 0) {
-                const st = document.createElement("span");
-                st.className = "badge-pill streak";
-                st.innerHTML = `${ICONS.flame} ${friend.streak}d`;
-                meta.appendChild(st);
+            if (msg.isBot) {
+                const b = document.createElement("span");
+                b.className = "badge-pill bot";
+                b.innerHTML = `${ICONS.botBadge} BOT`;
+                meta.appendChild(b);
+            } else if (msg.fp !== "system") {
+                const friend = AppState.friends.find(f => f.fp === msg.fp);
+                if (friend && friend.streak > 0) {
+                    const st = document.createElement("span");
+                    st.className = "badge-pill streak";
+                    st.innerHTML = `${ICONS.flame} ${friend.streak}d`;
+                    meta.appendChild(st);
+                }
             }
-        }
 
-        if (msg.whisper) {
-            const wh = document.createElement("span");
-            wh.className = "badge-pill whisper";
-            wh.textContent = "Whisper 10s";
-            meta.appendChild(wh);
+            if (msg.whisper) {
+                const wh = document.createElement("span");
+                wh.className = "badge-pill whisper";
+                wh.textContent = "Whisper 10s";
+                meta.appendChild(wh);
+            }
+            row.appendChild(meta);
         }
-
-        row.appendChild(meta);
 
         const bubble = document.createElement("div");
         bubble.className = "msg-bubble";
@@ -2194,20 +2340,21 @@ function renderMessages() {
             wrap.appendChild(waveSvg);
             bubble.appendChild(wrap);
         } else if (msg.kind === "sticker") {
+            bubble.classList.add("clean-media");
             const st = STICKERS.find(s => s.id === msg.stickerId);
             const div = document.createElement("div");
-            div.style.transform = "scale(1.6)";
-            div.style.padding = "8px";
+            div.style.cssText = "transform:scale(1.4); padding:6px; display:flex; align-items:center; justify-content:center;";
             div.innerHTML = st ? st.svg : "";
             bubble.appendChild(div);
         } else if (msg.kind === "poll") {
+            bubble.classList.add("clean-media");
             const card = document.createElement("div");
             card.className = "widget-card";
             const qTitle = document.createElement("div");
             qTitle.style.fontWeight = "700";
             qTitle.textContent = msg.question;
             card.appendChild(qTitle);
-            msg.options.forEach((opt, idx) => {
+            msg.options.forEach((opt, optIdx) => {
                 const btn = document.createElement("button");
                 btn.className = "poll-option-btn";
                 const lbl = document.createElement("span");
@@ -2217,13 +2364,14 @@ function renderMessages() {
                 btn.appendChild(lbl);
                 btn.appendChild(cnt);
                 btn.onclick = () => {
-                    applyPollVote(msg.id, idx, CryptoIdentity.fingerprint);
-                    publishSignedPacket({ type: "poll-vote", msgId: msg.id, optIdx: idx });
+                    applyPollVote(msg.id, optIdx, CryptoIdentity.fingerprint);
+                    publishSignedPacket({ type: "poll-vote", msgId: msg.id, optIdx });
                 };
                 card.appendChild(btn);
             });
             bubble.appendChild(card);
         } else if (msg.kind === "timer") {
+            bubble.classList.add("clean-media");
             const card = document.createElement("div");
             card.className = "widget-card";
             const rem = Math.max(0, Math.ceil((msg.endAt - Date.now()) / 1000));
@@ -2232,6 +2380,7 @@ function renderMessages() {
             card.innerHTML = `<div style="font-size:12px; color:var(--text-secondary); font-weight:700;">SHARED TIMER (${msg.durationMins}m)</div><div style="font-size:26px; font-weight:800; margin-top:4px; color:var(--accent);">${rem > 0 ? `${mm}:${ss}` : "Time's Up!"}</div>`;
             bubble.appendChild(card);
         } else if (msg.kind === "draw") {
+            bubble.classList.add("clean-media");
             const card = document.createElement("div");
             card.className = "widget-card";
             card.innerHTML = `<div style="font-size:12px; font-weight:700; margin-bottom:6px;">Multiplayer Sketchpad</div>`;
@@ -2239,7 +2388,7 @@ function renderMessages() {
             cvs.width = 240;
             cvs.height = 140;
             cvs.id = `canvas_${msg.id}`;
-            cvs.style.cssText = "background:#ffffff; border:1px solid var(--border-color); border-radius:10px; touch-action:none; cursor:crosshair;";
+            cvs.style.cssText = "background:#ffffff; border:1px solid var(--border-color); border-radius:10px; touch-action:none; cursor:crosshair; display:block;";
             bindMultiplayerCanvas(cvs, msg.id);
             card.appendChild(cvs);
             bubble.appendChild(card);
@@ -2262,19 +2411,21 @@ function renderMessages() {
             actions.className = "msg-hover-actions";
             const replyBtn = document.createElement("button");
             replyBtn.textContent = "Reply";
-            replyBtn.onclick = () => setQuoteReply(msg);
+            replyBtn.onclick = (e) => { e.stopPropagation(); setQuoteReply(msg); };
             actions.appendChild(replyBtn);
 
             if (!isOwn) {
                 const blockBtn = document.createElement("button");
                 blockBtn.textContent = "Block";
-                blockBtn.onclick = () => {
+                blockBtn.onclick = (e) => {
+                    e.stopPropagation();
                     AppState.blockedFps.push(msg.fp);
                     saveStateSnapshot();
                     renderMessages();
                 };
                 actions.appendChild(blockBtn);
             }
+            bubble.onclick = () => row.classList.toggle("selected");
             row.appendChild(actions);
         }
 
@@ -2332,21 +2483,12 @@ function bindMultiplayerCanvas(cvs, msgId) {
         const pos = getPos(e);
         const color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0066ff";
         renderRemoteDrawStroke(msgId, lastX, lastY, pos.x, pos.y, color);
-        publishSignedPacket({
-            type: "draw-stroke",
-            msgId,
-            x0: lastX,
-            y0: lastY,
-            x1: pos.x,
-            y1: pos.y,
-            color
-        });
+        publishSignedPacket({ type: "draw-stroke", msgId, x0: lastX, y0: lastY, x1: pos.x, y1: pos.y, color });
         lastX = pos.x;
         lastY = pos.y;
     };
 
     const endDraw = () => { drawing = false; };
-
     cvs.addEventListener("mousedown", startDraw);
     cvs.addEventListener("mousemove", moveDraw);
     window.addEventListener("mouseup", endDraw);
@@ -2369,14 +2511,9 @@ function renderRemoteDrawStroke(msgId, x0, y0, x1, y1, color) {
 }
 
 function setQuoteReply(msg) {
-    AppState.quoteReply = {
-        author: msg.author,
-        text: msg.text || (msg.kind === "voice" ? "Voice Note" : "Attachment")
-    };
-    const bar = document.getElementById("reply-context-bar");
-    const preview = document.getElementById("reply-preview-text");
-    preview.textContent = `Replying to ${AppState.quoteReply.author}: ${AppState.quoteReply.text}`;
-    bar.classList.add("active");
+    AppState.quoteReply = { author: msg.author, text: msg.text || (msg.kind === "voice" ? "Voice Note" : "Attachment") };
+    document.getElementById("reply-preview-text").textContent = `Replying to ${AppState.quoteReply.author}: ${AppState.quoteReply.text}`;
+    document.getElementById("reply-context-bar").classList.add("active");
     document.getElementById("chat-input").focus();
 }
 
@@ -2414,13 +2551,12 @@ async function sendSticker(stickerId) {
         id: "st_" + Date.now(),
         fp: CryptoIdentity.fingerprint,
         author: `${AppState.profile.handle}#${AppState.profile.tag}`,
-        xp: AppState.profile.xp || 10,
         kind: "sticker",
         stickerId,
         whisper: AppState.whisperMode,
         ts: Date.now()
     };
-    pushMessageToRoom(msgObj, true);
+    pushMessageToRoom(msgObj);
     await publishSignedPacket({ type: "chat", message: msgObj });
     SoundEngine.playUi("send");
 }
@@ -2430,18 +2566,14 @@ async function sendSticker(stickerId) {
    ========================================================================== */
 function toggleWhisperMode() {
     AppState.whisperMode = !AppState.whisperMode;
-    const btn = document.getElementById("btn-whisper-toggle");
-    btn.classList.toggle("active", AppState.whisperMode);
+    document.getElementById("btn-whisper-toggle").classList.toggle("active", AppState.whisperMode);
     SoundEngine.playUi("mute");
 }
 
 function toggleVibeSync() {
     AppState.vibeSync = !AppState.vibeSync;
-    const btn = document.getElementById("btn-vibesync-toggle");
-    btn.classList.toggle("active", AppState.vibeSync);
-    if (AppState.vibeSync) {
-        switchNavTab("reels");
-    }
+    document.getElementById("btn-vibesync-toggle").classList.toggle("active", AppState.vibeSync);
+    if (AppState.vibeSync) switchNavTab("reels");
 }
 
 function toggleWatchParty() {
@@ -2513,7 +2645,7 @@ function triggerReactionBurst(svgMarkup) {
 }
 
 /* ==========================================================================
-   12. GLOBAL INTERNATIONAL WEBRTC CALLING & LIVE STAGE MODE
+   12. WEBRTC CALLING + FIXED SCREEN SHARE (VOICE & VIDEO CALLS)
    ========================================================================== */
 const CallState = {
     active: false,
@@ -2522,7 +2654,6 @@ const CallState = {
     camOff: false,
     screenSharing: false,
     stageMode: false,
-    handRaised: false,
     speakers: new Set(),
     raisedHands: new Set(),
     pc: null,
@@ -2569,7 +2700,7 @@ function showCallOverlay(peerTitle, statusText, isIncoming) {
     document.getElementById("btn-call-accept").style.display = isIncoming ? "flex" : "none";
     document.getElementById("btn-call-mute").style.display = isIncoming ? "none" : "flex";
     document.getElementById("btn-call-camera").style.display = (!isIncoming && CallState.isVideo) ? "flex" : "none";
-    document.getElementById("btn-call-screen").style.display = (!isIncoming && CallState.isVideo) ? "flex" : "none";
+    document.getElementById("btn-call-screen").style.display = isIncoming ? "none" : "flex";
 
     document.getElementById("call-audio-centerpiece").style.display = "flex";
     document.getElementById("call-video-grid").classList.remove("active");
@@ -2588,16 +2719,20 @@ async function initPeerConnection(isInitiator) {
         });
         CallState.localStream.getTracks().forEach(track => CallState.pc.addTrack(track, CallState.localStream));
         if (CallState.isVideo) {
-            document.getElementById("local-video").srcObject = CallState.localStream;
+            const lv = document.getElementById("local-video");
+            lv.classList.add("mirrored");
+            lv.srcObject = CallState.localStream;
         }
     } catch (e) {
-        alert("Camera or microphone access was denied.");
+        alert("Camera or microphone permission was denied.");
     }
 
     CallState.pc.ontrack = (event) => {
         const stream = event.streams[0];
         if (!stream) return;
-        if (CallState.isVideo) {
+        if (event.track.kind === "video") {
+            document.getElementById("call-audio-centerpiece").style.display = "none";
+            document.getElementById("call-video-grid").classList.add("active");
             document.getElementById("remote-video").srcObject = stream;
         } else {
             document.getElementById("remote-audio-player").srcObject = stream;
@@ -2628,9 +2763,9 @@ async function acceptIncomingCall() {
     SoundEngine.playUi("connected");
     document.getElementById("btn-call-accept").style.display = "none";
     document.getElementById("btn-call-mute").style.display = "flex";
+    document.getElementById("btn-call-screen").style.display = "flex";
     if (CallState.isVideo) {
         document.getElementById("btn-call-camera").style.display = "flex";
-        document.getElementById("btn-call-screen").style.display = "flex";
         document.getElementById("call-audio-centerpiece").style.display = "none";
         document.getElementById("call-video-grid").classList.add("active");
     }
@@ -2717,35 +2852,66 @@ function toggleCallCamera() {
 
 async function toggleCallScreenShare() {
     const btn = document.getElementById("btn-call-screen");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert("Screen sharing is not supported on this browser.");
+        return;
+    }
+
     if (!CallState.screenSharing) {
         try {
-            CallState.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-            const track = CallState.screenStream.getVideoTracks()[0];
+            CallState.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+            const screenTrack = CallState.screenStream.getVideoTracks()[0];
+
+            document.getElementById("call-audio-centerpiece").style.display = "none";
+            document.getElementById("call-video-grid").classList.add("active");
+            const lv = document.getElementById("local-video");
+            lv.classList.remove("mirrored");
+            lv.srcObject = CallState.screenStream;
+
             if (CallState.pc) {
-                const sender = CallState.pc.getSenders().find(s => s.track && s.track.kind === "video");
-                if (sender) sender.replaceTrack(track);
+                const videoSender = CallState.pc.getSenders().find(s => s.track && s.track.kind === "video");
+                if (videoSender) {
+                    await videoSender.replaceTrack(screenTrack);
+                } else {
+                    CallState.pc.addTrack(screenTrack, CallState.screenStream);
+                    const offer = await CallState.pc.createOffer();
+                    await CallState.pc.setLocalDescription(offer);
+                    await publishSignedPacket({ type: "webrtc", signal: "sdp", sdp: CallState.pc.localDescription });
+                }
             }
-            document.getElementById("local-video").srcObject = CallState.screenStream;
+
+            screenTrack.onended = () => {
+                if (CallState.screenSharing) toggleCallScreenShare();
+            };
+
             CallState.screenSharing = true;
             btn.classList.add("toggled");
         } catch (e) {}
     } else {
         if (CallState.screenStream) CallState.screenStream.getTracks().forEach(t => t.stop());
-        if (CallState.localStream && CallState.pc) {
-            const cam = CallState.localStream.getVideoTracks()[0];
-            const sender = CallState.pc.getSenders().find(s => s.track && s.track.kind === "video");
-            if (sender && cam) sender.replaceTrack(cam);
-            document.getElementById("local-video").srcObject = CallState.localStream;
-        }
+        CallState.screenStream = null;
         CallState.screenSharing = false;
         btn.classList.remove("toggled");
+
+        const lv = document.getElementById("local-video");
+        lv.classList.add("mirrored");
+
+        if (CallState.isVideo && CallState.localStream) {
+            const camTrack = CallState.localStream.getVideoTracks()[0];
+            if (CallState.pc && camTrack) {
+                const sender = CallState.pc.getSenders().find(s => s.track && s.track.kind === "video");
+                if (sender) await sender.replaceTrack(camTrack);
+            }
+            lv.srcObject = CallState.localStream;
+        } else {
+            document.getElementById("call-video-grid").classList.remove("active");
+            document.getElementById("call-audio-centerpiece").style.display = "flex";
+        }
     }
 }
 
 function hangupCall(notify) {
-    if (notify && CallState.active) {
-        publishSignedPacket({ type: "webrtc", signal: "hangup" });
-    }
+    if (notify && CallState.active) publishSignedPacket({ type: "webrtc", signal: "hangup" });
     SoundEngine.stopRing();
     SoundEngine.playUi("hangup");
     clearInterval(CallState.timerId);
@@ -2793,8 +2959,7 @@ function syncStageState() {
 
 function renderStagePanel() {
     const panel = document.getElementById("stage-mode-panel");
-    const toggleBtn = document.getElementById("stage-mode-toggle-btn");
-    toggleBtn.textContent = CallState.stageMode ? "Stage Mode: On" : "Stage Mode: Off";
+    document.getElementById("stage-mode-toggle-btn").textContent = CallState.stageMode ? "Stage Mode: On" : "Stage Mode: Off";
     panel.classList.toggle("active", CallState.stageMode);
     if (!CallState.stageMode) return;
 
@@ -2827,7 +2992,7 @@ function renderStagePanel() {
 }
 
 /* ==========================================================================
-   13. NAVIGATION, SIDEBAR, SERVERS, BOTS & SHAREABLE PNG INVITE CARDS
+   13. NAVIGATION, SIDEBAR, SERVERS, BOTS & INVITE CARDS
    ========================================================================== */
 function switchNavTab(tab) {
     AppState.activeNav = tab;
@@ -2864,7 +3029,7 @@ function toggleMobileDrawer(force) {
 function renderProfileHeader() {
     if (!AppState.profile) return;
     document.getElementById("sidebar-username").textContent = AppState.profile.handle;
-    document.getElementById("sidebar-usertag").textContent = `#${AppState.profile.tag} • ${getXpLevelBadge(AppState.profile.xp)}`;
+    document.getElementById("sidebar-usertag").textContent = `#${AppState.profile.tag}${AppState.profile.emailVerified ? " • Verified" : ""}`;
 
     const av = document.getElementById("sidebar-avatar");
     av.className = "avatar-wrapper";
@@ -2978,8 +3143,7 @@ function renderSidebar() {
 function switchRoom(roomId) {
     if (!AppState.servers[roomId]) return;
     AppState.activeRoomId = roomId;
-    const srv = AppState.servers[roomId];
-    document.getElementById("workspace-title").textContent = srv.name;
+    document.getElementById("workspace-title").textContent = AppState.servers[roomId].name;
     renderSidebar();
     renderMessages();
     connectGlobalMqtt();
@@ -2992,7 +3156,6 @@ function openInviteModal() {
     const shareUrl = `${window.location.origin}${window.location.pathname}?${paramKey}=${encodeURIComponent(token)}`;
     document.getElementById("invite-url-field").value = shareUrl;
 
-    // Draw shareable PNG Invite Card on HTML5 Canvas
     const cvs = document.getElementById("invite-png-canvas");
     const ctx = cvs.getContext("2d");
     const grad = ctx.createLinearGradient(0, 0, 600, 320);
@@ -3000,11 +3163,6 @@ function openInviteModal() {
     grad.addColorStop(1, "#4f46e5");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 600, 320);
-
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
-    ctx.beginPath();
-    ctx.arc(520, 60, 140, 0, Math.PI * 2);
-    ctx.fill();
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -3069,9 +3227,7 @@ function createCustomServer() {
         banned: [],
         autoMod: true,
         channels: [{ id: "general", name: "general", type: "text" }],
-        bots: [
-            { name: "ServerBot", trigger: "!welcome", reply: "Welcome {user} to {server}! Use /poll or /timer anytime." }
-        ]
+        bots: [{ name: "ServerBot", trigger: "!welcome", reply: "Welcome {user} to {server}! Use /poll or /timer anytime." }]
     };
     AppState.messages[id] = [];
     saveStateSnapshot();
@@ -3081,10 +3237,7 @@ function createCustomServer() {
 
 function toggleServerAutoMod(enabled) {
     const srv = AppState.servers[AppState.activeRoomId];
-    if (srv) {
-        srv.autoMod = enabled;
-        saveStateSnapshot();
-    }
+    if (srv) { srv.autoMod = enabled; saveStateSnapshot(); }
 }
 
 function registerCustomServerBot() {
@@ -3115,18 +3268,14 @@ function renderServerBotsList() {
         const del = document.createElement("button");
         del.className = "btn btn-sm btn-danger";
         del.textContent = "Remove";
-        del.onclick = () => {
-            srv.bots.splice(idx, 1);
-            saveStateSnapshot();
-            renderServerBotsList();
-        };
+        del.onclick = () => { srv.bots.splice(idx, 1); saveStateSnapshot(); renderServerBotsList(); };
         row.appendChild(del);
         box.appendChild(row);
     });
 }
 
 /* ==========================================================================
-   14. SOCIAL FEED, REELS CO-SCROLL, STORE & SETTINGS
+   14. SOCIAL FEED & CLASSIC YOUTUBE SHORTS 9:16 PLAYER
    ========================================================================== */
 function compressImageFile(file, maxW, callback) {
     const reader = new FileReader();
@@ -3181,14 +3330,13 @@ function renderFeed() {
     list.innerHTML = "";
 
     AppState.posts.forEach((post, index) => {
-        // Insert Sponsored Card every 4 posts for free users
         if (!AppState.settings.adFree && index > 0 && index % 4 === 0) {
             const ad = document.createElement("div");
             ad.className = "post-card";
             ad.innerHTML = `
                 <span class="sponsored-tag">Sponsored</span>
                 <div style="font-weight:700; font-size:15px;">Upgrade to NexusChat Ad-Free Pass</div>
-                <div style="font-size:13px; color:var(--text-secondary);">Enjoy uninterrupted Feed scrolling, zero sponsored cards in Reels, and animated profile frames.</div>
+                <div style="font-size:13px; color:var(--text-secondary);">Enjoy uninterrupted Feed scrolling and zero sponsored cards in Shorts.</div>
                 <button class="btn btn-sm btn-primary" style="align-self:flex-start;" onclick="switchNavTab('store')">View in Store</button>
             `;
             list.appendChild(ad);
@@ -3217,10 +3365,7 @@ function renderFeed() {
         likeBtn.innerHTML = `${STICKERS[0].svg} <span>${post.likes.length} Likes</span>`;
         likeBtn.onclick = () => {
             if (liked) post.likes = post.likes.filter(f => f !== CryptoIdentity.fingerprint);
-            else {
-                post.likes.push(CryptoIdentity.fingerprint);
-                triggerReactionBurst(STICKERS[0].svg);
-            }
+            else { post.likes.push(CryptoIdentity.fingerprint); triggerReactionBurst(STICKERS[0].svg); }
             saveStateSnapshot();
             renderFeed();
         };
@@ -3234,63 +3379,240 @@ function handleReelVideoUpload(e) {
     const file = e.target.files[0];
     if (!file) return;
     const videoUrl = URL.createObjectURL(file);
-    const caption = filterProfanity(sanitizeText(prompt("Add a short caption for your Reel:") || "New short video"), true);
+    const caption = filterProfanity(sanitizeText(prompt("Add a caption for your Short:") || "New Short"), true);
     AppState.reels.unshift({
         id: "reel_" + Date.now(),
         author: `${AppState.profile.handle}#${AppState.profile.tag}`,
         caption,
         src: videoUrl,
         likes: [],
-        gradient: "linear-gradient(135deg, #111827, #1d4ed8)"
+        dislikes: [],
+        subscribed: false,
+        comments: [],
+        gradient: "linear-gradient(160deg, #1d4ed8 0%, #4338ca 50%, #0f172a 100%)"
     });
     renderReels();
 }
+
+let shortsObserver = null;
 
 function renderReels() {
     const vp = document.getElementById("reels-viewport");
     if (!vp) return;
     vp.innerHTML = "";
 
+    if (shortsObserver) shortsObserver.disconnect();
+    shortsObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            const vid = entry.target.querySelector("video");
+            if (!vid) return;
+            if (entry.isIntersecting) {
+                vid.muted = AppState.shortsMuted;
+                vid.play().catch(() => {
+                    vid.muted = true;
+                    AppState.shortsMuted = true;
+                    vid.play().catch(() => {});
+                });
+            } else {
+                vid.pause();
+            }
+        });
+    }, { root: vp, threshold: 0.65 });
+
     AppState.reels.forEach((reel) => {
+        reel.comments = reel.comments || [];
+        reel.dislikes = reel.dislikes || [];
+
         const slide = document.createElement("div");
         slide.className = "reel-slide";
-        if (!reel.src) slide.style.background = reel.gradient;
+
+        const card = document.createElement("div");
+        card.className = "yt-shorts-card";
+        if (!reel.src) card.style.background = reel.gradient;
+
+        // Top Bar (Mute / Unmute Sound Pill)
+        const topBar = document.createElement("div");
+        topBar.className = "yt-shorts-top-bar";
+        const mutePill = document.createElement("button");
+        mutePill.className = "yt-pill-btn";
+        mutePill.title = AppState.shortsMuted ? "Unmute" : "Mute";
+        mutePill.innerHTML = AppState.shortsMuted ? ICONS.volumeOff : ICONS.volumeOn;
+        mutePill.onclick = (e) => {
+            e.stopPropagation();
+            AppState.shortsMuted = !AppState.shortsMuted;
+            vp.querySelectorAll("video").forEach(v => { v.muted = AppState.shortsMuted; });
+            renderReels();
+        };
+        topBar.appendChild(mutePill);
+        card.appendChild(topBar);
 
         if (reel.src) {
             const vid = document.createElement("video");
             vid.src = reel.src;
             vid.loop = true;
             vid.playsInline = true;
+            vid.preload = "auto";
             vid.onclick = () => (vid.paused ? vid.play() : vid.pause());
-            slide.appendChild(vid);
+
+            const progTrack = document.createElement("div");
+            progTrack.className = "yt-progress-track";
+            const progFill = document.createElement("div");
+            progFill.className = "yt-progress-fill";
+            progTrack.appendChild(progFill);
+
+            vid.ontimeupdate = () => {
+                if (vid.duration) progFill.style.width = ((vid.currentTime / vid.duration) * 100) + "%";
+            };
+            progTrack.onclick = (e) => {
+                e.stopPropagation();
+                if (!vid.duration) return;
+                const rect = progTrack.getBoundingClientRect();
+                vid.currentTime = ((e.clientX - rect.left) / rect.width) * vid.duration;
+            };
+
+            card.appendChild(vid);
+            card.appendChild(progTrack);
+        } else {
+            const emptyHint = document.createElement("div");
+            emptyHint.style.cssText = "color:rgba(255,255,255,0.85); font-size:13.5px; text-align:center; padding:24px; max-width:260px; line-height:1.5;";
+            emptyHint.textContent = "Tap '+ Upload Short' in the top bar to play local videos in classic 9:16 Shorts mode.";
+            card.appendChild(emptyHint);
         }
 
-        const info = document.createElement("div");
-        info.className = "reel-overlay-info";
-        info.innerHTML = `
-            <div style="font-weight:800; font-size:16px; margin-bottom:6px;">${sanitizeText(reel.author)}</div>
-            <div style="font-size:14px; opacity:0.92;">${reel.caption}</div>
-        `;
-        slide.appendChild(info);
+        const grad = document.createElement("div");
+        grad.className = "yt-shorts-gradient";
+        card.appendChild(grad);
 
-        const actions = document.createElement("div");
-        actions.className = "reel-side-actions";
-        const likeBtn = document.createElement("button");
-        likeBtn.className = "reel-action-circle";
-        likeBtn.innerHTML = STICKERS[0].svg;
-        likeBtn.onclick = () => {
-            reel.likes.push(CryptoIdentity.fingerprint);
-            triggerReactionBurst(STICKERS[0].svg);
+        // Bottom Channel Row + Subscribe Pill + Caption
+        const bottomInfo = document.createElement("div");
+        bottomInfo.className = "yt-shorts-bottom-info";
+        const chRow = document.createElement("div");
+        chRow.className = "yt-channel-row";
+        chRow.innerHTML = `<div style="width:32px; height:32px; border-radius:50%; background:#2563eb; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">${sanitizeText(reel.author.charAt(0).toUpperCase())}</div><strong style="font-size:13.5px;">@${sanitizeText(reel.author)}</strong>`;
+
+        const subBtn = document.createElement("button");
+        subBtn.className = `yt-sub-btn${reel.subscribed ? " subscribed" : ""}`;
+        subBtn.textContent = reel.subscribed ? "Subscribed" : "Subscribe";
+        subBtn.onclick = (e) => {
+            e.stopPropagation();
+            reel.subscribed = !reel.subscribed;
+            SoundEngine.playUi("like");
             renderReels();
         };
-        const countLabel = document.createElement("span");
-        countLabel.style.cssText = "color:#fff; font-size:12px; font-weight:700;";
-        countLabel.textContent = reel.likes.length;
+        chRow.appendChild(subBtn);
 
-        actions.appendChild(likeBtn);
-        actions.appendChild(countLabel);
-        slide.appendChild(actions);
+        const capDiv = document.createElement("div");
+        capDiv.style.cssText = "font-size:13.5px; line-height:1.4;";
+        capDiv.innerHTML = reel.caption;
+
+        bottomInfo.appendChild(chRow);
+        bottomInfo.appendChild(capDiv);
+        card.appendChild(bottomInfo);
+
+        // Classic YouTube Shorts Right-Side Action Stack
+        const actions = document.createElement("div");
+        actions.className = "yt-shorts-actions";
+
+        const isLiked = reel.likes.includes(CryptoIdentity.fingerprint);
+        const isDisliked = reel.dislikes.includes(CryptoIdentity.fingerprint);
+
+        const addActionBtn = (svg, label, active, handler) => {
+            const unit = document.createElement("div");
+            unit.className = "yt-action-unit";
+            const btn = document.createElement("button");
+            btn.className = `yt-action-circle${active ? " active" : ""}`;
+            btn.innerHTML = svg;
+            btn.onclick = (e) => { e.stopPropagation(); handler(); };
+            const span = document.createElement("span");
+            span.textContent = label;
+            unit.appendChild(btn);
+            unit.appendChild(span);
+            actions.appendChild(unit);
+        };
+
+        addActionBtn(ICONS.thumbUp, String(reel.likes.length), isLiked, () => {
+            if (isLiked) reel.likes = reel.likes.filter(x => x !== CryptoIdentity.fingerprint);
+            else {
+                reel.likes.push(CryptoIdentity.fingerprint);
+                reel.dislikes = reel.dislikes.filter(x => x !== CryptoIdentity.fingerprint);
+                triggerReactionBurst(STICKERS[0].svg);
+            }
+            renderReels();
+        });
+
+        addActionBtn(ICONS.thumbDown, "Dislike", isDisliked, () => {
+            if (isDisliked) reel.dislikes = reel.dislikes.filter(x => x !== CryptoIdentity.fingerprint);
+            else {
+                reel.dislikes.push(CryptoIdentity.fingerprint);
+                reel.likes = reel.likes.filter(x => x !== CryptoIdentity.fingerprint);
+            }
+            renderReels();
+        });
+
+        // Slide-Up Comments Drawer
+        const drawer = document.createElement("div");
+        drawer.className = "shorts-comments-drawer";
+        drawer.onclick = (e) => e.stopPropagation();
+
+        const drawerHeader = document.createElement("div");
+        drawerHeader.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.12);";
+        drawerHeader.innerHTML = `<strong>Comments (${reel.comments.length})</strong>`;
+        const closeDrawer = document.createElement("button");
+        closeDrawer.className = "yt-pill-btn";
+        closeDrawer.innerHTML = ICONS.close;
+        closeDrawer.onclick = () => drawer.classList.remove("open");
+        drawerHeader.appendChild(closeDrawer);
+
+        const commentsList = document.createElement("div");
+        commentsList.style.cssText = "flex:1; overflow-y:auto; padding:10px 0; display:flex; flex-direction:column; gap:10px; font-size:13px;";
+        if (reel.comments.length === 0) {
+            commentsList.innerHTML = `<div style="color:#9ca3af; text-align:center; margin-top:20px;">No comments yet. Be the first!</div>`;
+        } else {
+            reel.comments.forEach((c) => {
+                const item = document.createElement("div");
+                item.innerHTML = `<strong>${sanitizeText(c.author)}</strong><div style="color:#e5e7eb; margin-top:2px;">${c.text}</div>`;
+                commentsList.appendChild(item);
+            });
+        }
+
+        const commentForm = document.createElement("div");
+        commentForm.style.cssText = "display:flex; gap:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.12);";
+        const cInput = document.createElement("input");
+        cInput.className = "text-input";
+        cInput.placeholder = "Add a comment...";
+        cInput.style.cssText = "background:rgba(255,255,255,0.12); color:#fff; border:none; padding:9px 12px; font-size:14px;";
+        const cSend = document.createElement("button");
+        cSend.className = "btn btn-sm btn-primary";
+        cSend.textContent = "Post";
+        cSend.onclick = () => {
+            const val = cInput.value.trim();
+            if (!val) return;
+            reel.comments.push({
+                author: `${AppState.profile.handle}#${AppState.profile.tag}`,
+                text: filterProfanity(sanitizeText(val), true)
+            });
+            renderReels();
+        };
+        commentForm.appendChild(cInput);
+        commentForm.appendChild(cSend);
+
+        drawer.appendChild(drawerHeader);
+        drawer.appendChild(commentsList);
+        drawer.appendChild(commentForm);
+        card.appendChild(drawer);
+
+        addActionBtn(ICONS.comment, String(reel.comments.length), false, () => {
+            drawer.classList.add("open");
+        });
+
+        addActionBtn(ICONS.share, "Share", false, () => {
+            openInviteModal();
+        });
+
+        card.appendChild(actions);
+        slide.appendChild(card);
         vp.appendChild(slide);
+        shortsObserver.observe(slide);
     });
 }
 
@@ -3305,13 +3627,23 @@ function handleReelSnapScroll() {
     }, 180);
 }
 
+/* ==========================================================================
+   15. STORE & SETTINGS ("NEXUS BOT" 2-MINUTE EMAIL VERIFICATION)
+   ========================================================================== */
+const EmailVerifyState = {
+    code: null,
+    expiresAt: 0,
+    pendingEmail: "",
+    intervalId: null
+};
+
 function renderStore() {
     const box = document.getElementById("store-items-container");
     if (!box) return;
     box.innerHTML = `
         <div class="post-card">
             <h3 style="margin:0;">Ad-Free Pass</h3>
-            <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">Remove all sponsored cards from the Social Feed and Reels permanently.</p>
+            <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">Remove all sponsored cards from the Social Feed and Shorts permanently.</p>
             <button class="btn ${AppState.settings.adFree ? "" : "btn-primary"}" onclick="AppState.settings.adFree = !AppState.settings.adFree; saveStateSnapshot(); renderStore();">
                 ${AppState.settings.adFree ? "Ad-Free Pass Active (Click to Toggle)" : "Activate Ad-Free Pass (Free Beta)"}
             </button>
@@ -3353,16 +3685,36 @@ function setProfileFrame(frame) {
 function renderSettings() {
     const box = document.getElementById("settings-container");
     if (!box) return;
+
+    const isVerified = Boolean(AppState.profile.emailVerified && AppState.profile.googleEmail);
+    const hasActiveCode = Boolean(EmailVerifyState.code && Date.now() < EmailVerifyState.expiresAt);
+
     box.innerHTML = `
         <div class="post-card">
-            <h3 style="margin:0;">Account & Google Linking</h3>
-            <div style="font-size:13px; color:var(--text-secondary);">Cryptographic ID: <code>${CryptoIdentity.fingerprint}</code></div>
-            <input type="email" id="google-email-input" class="text-input" placeholder="Link Gmail address (e.g. alex@gmail.com)" value="${sanitizeText(AppState.profile.googleEmail || "")}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;">Link & Verify Email</h3>
+                ${isVerified ? `<span class="badge-pill" style="background:rgba(16,185,129,0.15); color:var(--success);">${ICONS.checkCircle} Verified</span>` : ""}
+            </div>
+            <div style="font-size:12.5px; color:var(--text-secondary);">Cryptographic ID: <code>${CryptoIdentity.fingerprint}</code></div>
+            <input type="email" id="google-email-input" class="text-input" placeholder="Enter your email (e.g. alex@gmail.com)" value="${sanitizeText(EmailVerifyState.pendingEmail || AppState.profile.googleEmail || "")}">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-sm btn-primary" onclick="linkGoogleAccountLocal()">Save Linked Google Email</button>
+                <button class="btn btn-sm btn-primary" onclick="sendNexusBotVerificationCode()">Send Nexus Bot Code</button>
                 <button class="btn btn-sm" onclick="exportAccountBackup()">Export Backup (.json)</button>
             </div>
+
+            <div id="nexus-bot-verify-box" style="display:${hasActiveCode ? "flex" : "none"}; flex-direction:column; gap:10px; padding:12px; background:var(--bg-elevated); border-radius:12px; border:1px solid var(--border-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+                    <strong>Enter Code from Nexus Bot</strong>
+                    <span id="nexus-code-countdown" style="font-weight:800; color:var(--danger);">02:00</span>
+                </div>
+                <div style="font-size:12.5px; color:var(--text-secondary);">Paste the 6-digit code sent by <strong>Nexus Bot</strong> before the 2-minute timer expires:</div>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="nexus-code-input" class="text-input" maxlength="6" placeholder="000000" style="letter-spacing:4px; font-weight:800; text-align:center;">
+                    <button class="btn btn-sm btn-primary" onclick="confirmNexusBotCode()">Verify</button>
+                </div>
+            </div>
         </div>
+
         <div class="post-card">
             <h3 style="margin:0;">Call Ringtone & Sound Synthesizer</h3>
             <select class="text-input" onchange="AppState.settings.ringtone = this.value; saveStateSnapshot();">
@@ -3378,6 +3730,7 @@ function renderSettings() {
                 </button>
             </div>
         </div>
+
         <div class="post-card">
             <h3 style="margin:0;">Safety & Accessibility</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -3392,12 +3745,88 @@ function renderSettings() {
     `;
 }
 
-function linkGoogleAccountLocal() {
+function sendNexusBotVerificationCode() {
     const email = document.getElementById("google-email-input").value.trim();
-    AppState.profile.googleEmail = sanitizeText(email);
+    if (!email || !email.includes("@")) {
+        alert("Please enter a valid email address first.");
+        return;
+    }
+
+    const generatedCode = String(Math.floor(100000 + Math.random() * 900000));
+    EmailVerifyState.code = generatedCode;
+    EmailVerifyState.expiresAt = Date.now() + 120000;
+    EmailVerifyState.pendingEmail = sanitizeText(email);
+
+    pushMessageToRoom({
+        id: "nbot_" + Date.now(),
+        fp: "system",
+        author: "Nexus Bot",
+        isBot: true,
+        kind: "text",
+        text: `Verification code sent to ${EmailVerifyState.pendingEmail}: ${generatedCode} (Valid for 2 minutes).`,
+        ts: Date.now()
+    });
+
+    document.getElementById("toast-bot-badge").innerHTML = `${ICONS.botBadge} Nexus Bot`;
+    document.getElementById("toast-bot-recipient").textContent = `To: ${EmailVerifyState.pendingEmail}`;
+    document.getElementById("toast-bot-code").textContent = generatedCode;
+    document.getElementById("nexus-bot-toast").classList.add("open");
+    SoundEngine.playUi("receive");
+
+    renderSettings();
+
+    clearInterval(EmailVerifyState.intervalId);
+    EmailVerifyState.intervalId = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((EmailVerifyState.expiresAt - Date.now()) / 1000));
+        const timerEl = document.getElementById("nexus-code-countdown");
+        if (rem <= 0) {
+            clearInterval(EmailVerifyState.intervalId);
+            EmailVerifyState.code = null;
+            if (timerEl) timerEl.textContent = "Expired";
+            return;
+        }
+        const m = String(Math.floor(rem / 60)).padStart(2, "0");
+        const s = String(rem % 60).padStart(2, "0");
+        if (timerEl) timerEl.textContent = `${m}:${s}`;
+    }, 500);
+}
+
+function copyBotVerificationCode() {
+    if (!EmailVerifyState.code) return;
+    const input = document.getElementById("nexus-code-input");
+    if (input) input.value = EmailVerifyState.code;
+    const temp = document.createElement("textarea");
+    temp.value = EmailVerifyState.code;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    temp.remove();
+}
+
+function confirmNexusBotCode() {
+    const entered = (document.getElementById("nexus-code-input")?.value || "").trim();
+    if (!EmailVerifyState.code || Date.now() >= EmailVerifyState.expiresAt) {
+        EmailVerifyState.code = null;
+        alert("This code has expired (2-minute limit). Request a new code from Nexus Bot.");
+        renderSettings();
+        return;
+    }
+    if (entered !== EmailVerifyState.code) {
+        alert("Invalid verification code. Please check the 6-digit code sent by Nexus Bot.");
+        return;
+    }
+
+    clearInterval(EmailVerifyState.intervalId);
+    EmailVerifyState.code = null;
+    document.getElementById("nexus-bot-toast").classList.remove("open");
+    AppState.profile.googleEmail = EmailVerifyState.pendingEmail;
+    AppState.profile.emailVerified = true;
     AppState.profile.isGuest = false;
     saveStateSnapshot();
-    alert(GOOGLE_CLIENT_ID ? "Google OAuth verified." : "Gmail linked locally to your cryptographic profile.");
+    renderProfileHeader();
+    renderSettings();
+    SoundEngine.playUi("connected");
+    alert("Email verified and linked to your account!");
 }
 
 function exportAccountBackup() {
